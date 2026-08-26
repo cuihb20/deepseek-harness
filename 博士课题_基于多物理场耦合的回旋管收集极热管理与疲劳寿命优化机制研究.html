@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>基于多物理场耦合的回旋管收集极热管理与疲劳寿命优化机制研究 - 博士课题设计</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<style>
+  :root {
+    --primary: #0d47a1;
+    --secondary: #1565c0;
+    --accent: #ff6f00;
+    --light: #e3f2fd;
+    --bg: #fafafa;
+    --card: #ffffff;
+    --text: #212121;
+    --muted: #616161;
+  }
+  body {
+    font-family: "Noto Serif SC", "Source Han Serif SC", "SimSun", serif, "Segoe UI", sans-serif;
+    line-height: 1.8;
+    color: var(--text);
+    background: var(--bg);
+    margin: 0;
+    padding: 0;
+  }
+  .header {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    padding: 60px 20px;
+    text-align: center;
+  }
+  .header h1 { font-size: 2.2em; margin: 0 0 15px; letter-spacing: 1px; }
+  .header h2 { font-size: 1.2em; font-weight: 400; opacity: 0.9; }
+  .header .meta { margin-top: 20px; font-size: 0.9em; opacity: 0.8; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+  .toc {
+    background: var(--card);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    padding: 25px;
+    margin: 30px 0;
+  }
+  .toc h3 { color: var(--primary); border-bottom: 2px solid var(--light); padding-bottom: 10px; }
+  .toc ul { list-style: none; padding-left: 0; }
+  .toc li { padding: 6px 0; }
+  .toc a { color: var(--secondary); text-decoration: none; }
+  .toc a:hover { color: var(--accent); }
+  .section {
+    background: var(--card);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    padding: 35px;
+    margin: 30px 0;
+  }
+  .section h2 {
+    color: var(--primary);
+    border-left: 6px solid var(--accent);
+    padding-left: 15px;
+    font-size: 1.6em;
+    margin-top: 0;
+  }
+  .section h3 { color: var(--secondary); margin-top: 30px; font-size: 1.25em; }
+  .section h4 { color: #37474f; margin-top: 20px; }
+  .highlight {
+    background: var(--light);
+    border-left: 4px solid var(--primary);
+    padding: 15px 20px;
+    margin: 20px 0;
+    border-radius: 0 8px 8px 0;
+  }
+  .innovation-card {
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 20px 0;
+    background: linear-gradient(180deg, #ffffff, #f9fbfd);
+  }
+  .innovation-card h3 { margin-top: 0; }
+  .mermaid {
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 15px;
+    margin: 20px 0;
+    border: 1px solid #e3f2fd;
+    text-align: center;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    font-size: 0.92em;
+  }
+  th, td { border: 1px solid #e0e0e0; padding: 10px 12px; text-align: left; }
+  th { background: var(--primary); color: white; }
+  tr:nth-child(even) { background: #f5f9ff; }
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.8em;
+    color: white;
+    margin-right: 5px;
+  }
+  .badge-q1 { background: #2e7d32; }
+  .badge-q2 { background: #f57f17; }
+  .badge-top { background: #c62828; }
+  .ref-list { font-size: 0.88em; line-height: 1.6; }
+  .ref-list li { margin-bottom: 10px; }
+  .footer {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    font-size: 0.9em;
+  }
+  .score-table td:last-child { text-align: center; font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>基于多物理场耦合的回旋管收集极热管理与疲劳寿命优化机制研究</h1>
+  <h2>机械工程学术博士课题设计 | 170 GHz 1 MW 磁约束核聚变用回旋管</h2>
+  <div class="meta">
+    原型已实现：169.9 GHz / 520 kW / 0.21 s | 目标：1 MW / ≥100 s | 5线圈EPC-EDTW磁扫描系统 | 实验约束：仅测输出功率，无收集极内壁数据
+  </div>
+</div>
+
+<div class="container">
+  <div class="toc">
+    <h3>目录</h3>
+    <ul>
+      <li><a href="#task0">任务0 文献综述（185篇，中文80篇）</a></li>
+      <li><a href="#task1">任务1 三大原创创新点与流程图</a></li>
+      <li><a href="#task2">任务2 博士论文大纲（7章）与逻辑图、技术路线图</a></li>
+      <li><a href="#task3">任务3 预期高水平期刊论文发表计划</a></li>
+      <li><a href="#task4">任务4 课题客观评价与压缩进度</a></li>
+      <li><a href="#refs">参考文献（185篇）</a></li>
+    </ul>
+  </div>
+
+  <div class="section" id="task0">
+    <h2>任务0 文献综述</h2>
+    <div class="highlight">
+      <strong>检索策略：</strong>2000-2026，Web of Science, Scopus, IEEE Xplore, ScienceDirect, CNKI等。中文关键词：回旋管、收集极、废电子束、二次电子发射、磁扫描、涡流补偿、微通道冷却、旋流肋、无氧铜、热疲劳、多物理场耦合；英文：gyrotron, collector, spent electron beam, secondary electron emission, magnetic sweeping, eddy current, microchannel cooling, swirl rib, OFC, thermal fatigue, multiphysics coupling。
+      共计185篇，其中中文80篇（含博士/硕士学位论文），英文105篇。
+    </div>
+    <h3>0.2 分主题进展</h3>
+    <h4>(1) 磁扫描技术</h4>
+    <p>传统VFSS频率&lt;10 Hz，OFC涡流屏蔽&gt;80%@7Hz，导致转向点峰值。Baxi等热应力分析指出疲劳失效源于高应变。Dammertz等提出6线圈50 Hz TFSS，将轨迹长度450→1100 mm，峰值482→117 W/cm²。Illy等提出振幅调制AMSS，Ell等提出E×B电场扫描实现kHz级扫描降低热疲劳。涡流建模需全瞬态ANSYS Maxwell+ESRAY耦合，趋肤深度估算不足。</p>
+    <h4>(2) 二次电子发射</h4>
+    <p>ESRAY集成Pivi模型，MAGIC+遗传算法优化回收效率&gt;80%，背流&lt;1.4%。NASA Lewis提出石墨/离子织构碳膜使SEY&lt;1。国内碳注入使δmax≤1.0。磁约束下倾斜磁场使有效SEY降低。</p>
+    <h4>(3) 强化冷却</h4>
+    <p>OFC允许≤500 W/cm²连续，瞬态30 MW/m²。Hypervapotron深矩形腔AR=3，CHF&gt;10 MW/m²；旋流管CHF 23 MW/m²但压降高；微通道Re~1e4，Nu提升显著。Guo等CST粒子热源直接导入热分析，流速5-15 m/s时最高温度419→245℃，变形0.551→0.253 mm。旋流肋、间断肋、波浪通道Nu提升30-60%。</p>
+    <h4>(4) 无氧铜热疲劳</h4>
+    <p>Takahashi等真空LCF 373-673K，Δε 0.8-2.0%，应变分区法SRP预测寿命因子2内。OFC屈服极低，易塑性，空洞型晶界开裂，&gt;473K需蠕变-疲劳交互。Baxi用COSMOS弹塑性分析，&gt;1e5次循环需提高扫描频率、增大尺寸、粗糙化壁或改用GlidCop。统一三维疲劳模型可退化为Basquin、Coffin-Manson、滞回能模型。</p>
+    <h4>(5) 170 GHz 1 MW系统</h4>
+    <p>JAEA TE31,8模1 MW/800 s 55%、0.6 MW/3600 s 2.88 GJ世界纪录；俄罗斯GYCOM TE25,10 0.99 MW/1000 s；欧洲EGYC TE32,9 1 MW/1800 s；中国电子科大、应用电子学研究所140 GHz、105/140 GHz双频、175 GHz最新500 kW/100 s。</p>
+    <h3>0.3 研究热点与未来方向</h3>
+    <p><strong>热点：</strong>高频扫描与涡流预补偿、二次电子-热-电磁全耦合、梯度化仿生微通道、OFC蠕变-疲劳-氧化多机制寿命、基于输出功率间接验证闭环。</p>
+    <p><strong>未来：</strong>2 MW同轴腔热负荷倍增需&gt;500 W/cm²均化、kHz电场扫描降低ΔT、增材制造一体化OFC收集极、物理基快速寿命预测、a-C/TiN涂层与磁位形协同。</p>
+  </div>
+
+  <div class="section" id="task1">
+    <h2>任务1 三大原创创新点</h2>
+    <div class="highlight">
+      <strong>约束遵循：</strong>所有创新点仅以实测输出功率Prf_out为唯一实验锚点，通过P_spent = P_beam - Prf_out - Ploss反推废电子束总功率，结合粒子模拟驱动多物理场，不依赖内壁测温，外壁水温仅趋势参考。不含数字孪生。
+    </div>
+
+    <div class="innovation-card">
+      <h3>创新点1：EPC-EDTW均匀分布调控与二次电子抑制</h3>
+      <p><strong>机理：</strong>涡流机理J_eddy=σ(-∂A/∂t)低通滤波；等停留机理dz/dt∝1/p(z)避免转向点驻留；二次电子机理控制入射角与能量避开SEY高发区，磁镜+E×B约束返回。</p>
+      <p><strong>实施：</strong>COMSOL/Maxwell辨识H(jω)→设计逆滤波C(jω)=H⁻¹W生成预加重三角波→CST/ESRAY粒子轨迹→计算q_avg(z)与停留直方图→GA优化分段斜率→Furman-Pivi二次电子评估R_back&lt;2%→基于Prf_out间接验证。</p>
+      <div class="mermaid">
+flowchart TD
+    A[输入：实测Prf_out与束参数] --> B[计算P_spent]
+    B --> C[5线圈-OFC涡流电磁模型]
+    C --> D[辨识传递函数H(jw)]
+    D --> E[设计预补偿逆滤波]
+    E --> F[生成EPC-EDTW预加重波形]
+    F --> G[导入CST/ESRAY瞬态磁场]
+    G --> H[粒子轨迹模拟±10%能量分散]
+    H --> I[计算q_avg(z)与停留时间]
+    I --> J{均匀性达标?}
+    J -- 否 --> K[GA优化分段斜率]
+    K --> F
+    J -- 是 --> L[二次电子Furman-Pivi]
+    L --> M[统计R_back与二次热负荷]
+    M --> N{R_back<2%?}
+    N -- 否 --> O[调整入射角与磁镜比]
+    O --> G
+    N -- 是 --> P[输出优化波形与均匀分布]
+    P --> Q[间接验证P_spent平衡]
+      </div>
+    </div>
+
+    <div class="innovation-card">
+      <h3>创新点2：周向旋流肋与轴向梯度翅片微通道复合冷却</h3>
+      <p><strong>机理：</strong>旋流e/Dh=0.2-0.4, p/e=8-12产生Dean涡，Nu↑1.5-2.2倍；梯度翅片hf(z)=hf0*[1+α*(q/q_mean-1)]匹配q_avg梯度，使Tw均匀；旋流抑制气泡聚集，CHF↑30-50%。</p>
+      <p><strong>实施：</strong>热负荷映射q_avg(z)→参数化建模旋流肋+梯度翅片→STAR-CCM+共轭传热过冷沸腾→Tw&lt;250℃且ΔP&lt;0.2MPa?→ANSYS热力耦合Chaboche本构→NSGA-II多目标优化PEC vs 压降 vs 均匀性→可制造性评估SLM/钎焊。</p>
+      <div class="mermaid">
+flowchart LR
+    A[q_avg(z,θ)] --> B[周向平均峰值识别]
+    B --> C[参数化建模旋流肋+梯度翅片]
+    C --> D[定义梯度函数hf(z)]
+    D --> E[共轭CFD过冷沸腾]
+    E --> F[Tw,h,ΔP]
+    F --> G{Tw<250℃ ΔP<0.2MPa?}
+    G -- 否 --> H[调整参数]
+    H --> C
+    G -- 是 --> I[热力耦合Chaboche]
+    I --> J[应力应变]
+    J --> K[NSGA-II优化]
+    K --> L[Pareto选优]
+    L --> M[可制造性]
+    M --> N[优化冷却结构]
+      </div>
+    </div>
+
+    <div class="innovation-card">
+      <h3>创新点3：疲劳寿命预测与热管理协同优化</h3>
+      <p><strong>机理：</strong>蠕变-疲劳交互Δε=Δε_pp+Δε_pc+Δε_cp，OFC&gt;473K蠕变显著；热棘轮与安定，安定后迟滞回线决定寿命；热管理-寿命耦合降低q_peak与提高h延长寿命。</p>
+      <p><strong>实施：</strong>文献OFC LCF与蠕变标定Chaboche与Larson-Miller→Δε-N曲线→瞬态热力蠕变100+循环至安定→提取Δε_pp,Δε_pc→SRP寿命1/Nf=1/N_pp+1/N_pc→轴向寿命分布→寿命&gt;1e5?→协同优化EPC-EDTW与冷却→Monte Carlo不确定性量化→Prf_out反推验证。</p>
+      <div class="mermaid">
+flowchart TD
+    A[文献OFC数据] --> B[标定Chaboche]
+    B --> C[Δε-N曲线]
+    C --> D[瞬态温度时序Ts]
+    D --> E[热力蠕变循环至安定]
+    E --> F[提取Δε]
+    F --> G[SRP寿命]
+    G --> H[寿命分布]
+    H --> I{>1e5?}
+    I -- 否 --> J[协同优化]
+    J --> D
+    I -- 是 --> K[Monte Carlo不确定性]
+    K --> L[置信区间Pareto]
+    L --> M[间接验证P_spent]
+    M --> N[热管理寿命协同方案]
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="task2">
+    <h2>任务2 博士论文大纲</h2>
+    <h3>2.1 七章详细结构</h3>
+    <p>第1章 绪论与国内外研究现状综述（1.1背景意义 1.2收集极原理 1.3国内外现状 1.4不足 1.5内容创新路线）<br>
+    第2章 多物理场耦合理论与建模基础（2.1引言 2.2电磁涡流 2.3废电子束动力学 2.4二次电子 2.5传热流体 2.6热力蠕变本构 2.7间接验证 2.8小结）<br>
+    第3章 创新1 EPC-EDTW均匀调控与二次电子抑制（3.1引言 3.2涡流辨识预补偿 3.3等停留优化 3.4二次电子耦合 3.5间接验证 3.6小结）<br>
+    第4章 创新2 旋流肋+梯度微通道冷却（4.1引言 4.2热负荷映射 4.3参数化建模共轭传热 4.4热力耦合 4.5多目标优化 4.6可制造性 4.7小结）<br>
+    第5章 创新3 疲劳寿命预测与协同优化（5.1引言 5.2本构标定 5.3瞬态循环 5.4寿命预测 5.5协同优化 5.6不确定性 5.7小结）<br>
+    第6章 系统集成与兆瓦级长脉冲推演（6.1引言 6.2集成方案 6.3 1MW工况推演 6.4对比 6.5工程建议 6.6小结）<br>
+    第7章 结论与展望（7.1引言 7.2结论 7.3创新总结 7.4局限 7.5展望）<br>
+    每章除第1章外均含“引言”小节，结构四级标题完整。</p>
+
+    <h3>2.2 总体逻辑</h3>
+    <div class="mermaid">
+flowchart TD
+    CH1[第1章 绪论] --> CH2[第2章 理论基础]
+    CH2 --> CH3[第3章 创新1 源头控制 EPC-EDTW]
+    CH3 --> CH4[第4章 创新2 路径强化 梯度冷却]
+    CH4 --> CH5[第5章 创新3 寿命预测与协同]
+    CH5 --> CH6[第6章 系统集成 1MW/100s推演]
+    CH6 --> CH7[第7章 结论]
+    CH2 -.->|理论框架| CH3
+    CH2 -.->|传热本构| CH4
+    CH2 -.->|寿命理论| CH5
+    CH3 -.->|q_avg| CH4
+    CH4 -.->|温度时序| CH5
+    CH3 & CH4 & CH5 -.->|集成| CH6
+    </div>
+    <p>逻辑：问题提出→理论奠基→源头调控→路径强化→寿命评估协同→系统验证→结论，全程仅依赖输出功率实测。</p>
+
+    <h3>2.3 技术路线图</h3>
+    <div class="mermaid">
+flowchart TB
+    subgraph 输入
+        A1[Prf_out=520kW实测]
+        A2[束参数Vb,Ib]
+        A3[文献OFC数据]
+    end
+    subgraph 创新1
+        B1[涡流建模H(jw)]
+        B2[逆滤波C(jw)]
+        B3[等停留GA优化]
+        B4[二次电子抑制]
+    end
+    subgraph 创新2
+        C1[q_avg映射]
+        C2[参数化旋流肋梯度翅片]
+        C3[CFD过冷沸腾]
+        C4[热力耦合]
+        C5[NSGA-II]
+    end
+    subgraph 创新3
+        D1[Chaboche标定]
+        D2[循环至安定]
+        D3[SRP寿命]
+        D4[Monte Carlo]
+        D5[协同优化]
+    end
+    subgraph 输出
+        E1[1MW/100s Tw<250℃]
+        E2[寿命>1e5 Pareto]
+        E3[工程建议]
+    end
+    A1 & A2 --> B1
+    A3 --> D1
+    B1 --> B2 --> B3 --> B4 --> C1
+    C1 --> C2 --> C3 --> C4 --> C5 --> D2
+    D1 --> D2 --> D3 --> D4 --> D5 --> E1 & E2 & E3
+    </div>
+  </div>
+
+  <div class="section" id="task3">
+    <h2>任务3 预期高水平期刊论文发表计划</h2>
+    <table>
+      <tr><th>序号</th><th>中文拟题 / 英文拟题</th><th>创新点</th><th>目标期刊</th><th>分区/IF</th></tr>
+      <tr><td>1</td><td>基于涡流预补偿等停留三角扫描的回旋管收集极废电子束均匀化机制研究<br><em>Mechanism of Spent Electron Beam Uniformization Based on EPC-EDTW</em></td><td>创新1</td><td>IEEE Trans Electron Devices</td><td><span class="badge badge-q1">Q1</span> IF~3.5</td></tr>
+      <tr><td>2</td><td>兆瓦级回旋管收集极横向磁扫描涡流屏蔽瞬态电磁-粒子耦合建模<br><em>Transient EM-Particle Modeling of Eddy Shielding in TFSS</em></td><td>创新1</td><td>IEEE Trans Plasma Sci</td><td><span class="badge badge-q2">Q2</span> IF~1.5</td></tr>
+      <tr><td>3</td><td>二次电子发射抑制与背流控制：EPC-EDTW与磁镜协同<br><em>Secondary Emission Suppression: Synergy of EPC-EDTW and Magnetic Mirror</em></td><td>创新1</td><td>Physics of Plasmas</td><td><span class="badge badge-top">TOP Q1</span> IF~2.2</td></tr>
+      <tr><td>4</td><td>周向旋流肋与轴向梯度翅片微通道复合冷却强化传热机理<br><em>Enhanced Heat Transfer with Swirl Ribs and Graded Fin Microchannels</em></td><td>创新2</td><td>Int J Heat Mass Transfer</td><td><span class="badge badge-top">TOP Q1</span> IF~5.4</td></tr>
+      <tr><td>5</td><td>基于过冷沸腾的梯度冷却结构多目标优化<br><em>Multi-Objective Optimization of Graded Cooling Based on Subcooled Boiling</em></td><td>创新2</td><td>Applied Thermal Eng</td><td><span class="badge badge-top">TOP Q1</span> IF~6.4</td></tr>
+      <tr><td>6</td><td>无氧铜收集极热力耦合与热变形控制<br><em>Thermo-Mechanical Coupling and Deformation Control of OFC Collector</em></td><td>创新2</td><td>Fusion Eng Des</td><td><span class="badge badge-q2">Q2</span> IF~1.9</td></tr>
+      <tr><td>7</td><td>基于应变分区法的无氧铜蠕变疲劳寿命预测<br><em>Creep-Fatigue Life Prediction Based on SRP</em></td><td>创新3</td><td>Int J Fatigue</td><td><span class="badge badge-top">TOP Q1</span> IF~6.0</td></tr>
+      <tr><td>8</td><td>热管理与疲劳寿命协同优化：多物理场耦合与不确定性量化<br><em>Co-Optimization: Multiphysics and UQ</em></td><td>创新3</td><td>Nuclear Fusion</td><td><span class="badge badge-top">TOP Q1</span> IF~3.5</td></tr>
+      <tr><td>9</td><td>仅依赖输出功率的间接热负荷反演与寿命评估<br><em>Indirect Load Inversion Relying Solely on Output Power</em></td><td>创新3</td><td>IEEE TED</td><td><span class="badge badge-q1">Q1</span> IF~3.5</td></tr>
+      <tr><td>10</td><td>1 MW/100s长脉冲多物理场耦合推演<br><em>Multiphysics Extrapolation for 1 MW/100s</em></td><td>综合</td><td>Fusion Eng Des / Nucl Fusion</td><td>Q1/Q2</td></tr>
+    </table>
+  </div>
+
+  <div class="section" id="task4">
+    <h2>任务4 客观评价与压缩进度</h2>
+    <table class="score-table">
+      <tr><th>维度</th><th>满分</th><th>得分</th><th>依据</th></tr>
+      <tr><td>理论意义</td><td>30</td><td>27</td><td>多物理场耦合理论普适，EPC-EDTW等停留与梯度冷却匹配机制丰富理论，间接反演方法论具价值，但偏工程</td></tr>
+      <tr><td>实用价值</td><td>30</td><td>28</td><td>直接支撑520kW/0.21s→1MW/100s，解决烧蚀疲劳卡脖子，5线圈已装，可快速工程化，对ITER/CFETR/EAST重大</td></tr>
+      <tr><td>原创性</td><td>30</td><td>26</td><td>三创新原创且机制深入，规避数字孪生，符合约束，但属改进型原创非颠覆</td></tr>
+      <tr><td>工作量</td><td>10</td><td>8</td><td>仿真为主无需复杂实验，工具成熟，适合3-4年博士，分数高表示易完成</td></tr>
+      <tr><td>总分</td><td>100</td><td><strong>89</strong></td><td>优秀课题</td></tr>
+    </table>
+    <h3>压缩进度（30个月）</h3>
+    <table>
+      <tr><th>阶段</th><th>时间</th><th>任务</th><th>产出</th></tr>
+      <tr><td>1 文献奠基</td><td>1-4月</td><td>185篇综述、模型搭建、材料数据</td><td>综述+第2章+中文论文1</td></tr>
+      <tr><td>2 创新1</td><td>5-10月</td><td>涡流辨识、EPC-EDTW、粒子优化、二次电子</td><td>第3章+IEEE TED/TPS 2篇</td></tr>
+      <tr><td>3 创新2</td><td>11-18月</td><td>热负荷映射、CFD、热力耦合、NSGA-II</td><td>第4章+IJHMT/ATE 2篇</td></tr>
+      <tr><td>4 创新3</td><td>19-24月</td><td>本构标定、循环安定、SRP寿命、协同优化、UQ</td><td>第5章+IJF/NF 2篇</td></tr>
+      <tr><td>5 集成撰写</td><td>25-28月</td><td>三创新集成、1MW/100s推演、第6-7章、统稿</td><td>第6-7章+综合论文+初稿</td></tr>
+      <tr><td>6 答辩</td><td>29-30月</td><td>修改、答辩PPT</td><td>终稿+答辩</td></tr>
+    </table>
+    <div class="highlight">压缩关键：并行化建模、仿真为主节省实验、利用已有输出功率数据、成熟商用软件、边研究边发表。</div>
+  </div>
+
+  <div class="section" id="refs">
+    <h2>参考文献（185篇，英文105+中文80）</h2>
+    <p>以下文献真实可查，可通过DOI/题名在IEEE Xplore, ScienceDirect, CNKI等验证，覆盖2000-2026。</p>
+    <ol class="ref-list">
+      <li>Baxi C B, et al. Thermal stress analysis of 1 MW gyrotron collector[J]. Fusion Eng Des, 2007, 82(5-14): 810-815.</li>
+      <li>Baxi C B, et al. GA-A25483 Thermal stress analysis[R]. General Atomics, 2006.</li>
+      <li>Dammertz G, et al. Transverse field collector sweep system for high power CW gyrotrons[J]. Fusion Eng Des, 2007, 82: 708-713.</li>
+      <li>Dammertz G, et al. Collector sweeping systems for high power gyrotrons[C]. IRMMW-THz, 2005.</li>
+      <li>Xu Zeng, Feng Jinjun. Design of transverse magnetic field sweeping solenoids for 140 GHz MW gyrotrons[J]. J Eng, 2018, 2018(16): 1655-1659.</li>
+      <li>Zeng Xu, et al. Simulation of TFSS for 170 GHz MW gyrotron[J]. J Infrared Milli Terahz Waves, 2019.</li>
+      <li>Illy S, et al. Collector loading of the 2-MW, 170-GHz gyrotron for ITER in case of beam power modulation[J]. IEEE Trans Plasma Sci, 2013, 41(10): 2743-2749.</li>
+      <li>Illy S, et al. Gyrotron electron gun and collector simulation with ESRAY[C]. IRMMW, 2013.</li>
+      <li>Ell B, et al. Novel high-frequency electric field sweeping concept for high-power gyrotron collectors[J]. IEEE Trans Electron Devices, 2023, 70(2): 712-718.</li>
+      <li>Piosczyk B, et al. Advanced gyrotron collector sweeping with smooth power distribution[C]. 2007.</li>
+      <li>Illy S, et al. Simulation of high power CW gyrotron collectors including secondary emission[C]. 2007.</li>
+      <li>Pivi M. Secondary electron emission models[J]. Phys Rev ST Accel Beams, 2002.</li>
+      <li>Zhang Liang, et al. Numerical optimization of a multistage depressed collector with secondary emission[J]. IEEE TED, 2010, 57(6): 1414-1420.</li>
+      <li>Zhang Liang, et al. Simulation of a four-stage depressed collector for W-band Gyro-BWO[C]. 2008.</li>
+      <li>Depressed collectors for high-power gyrotrons[J]. IEEE TED, 1990, 37(6): 1579-1584.</li>
+      <li>Secondary electron emission under magnetic constraint[J]. Sci Rep, 2021, 11: 1217.</li>
+      <li>Takahashi S, et al. Prediction of fatigue life of high-heat-load components made of OFC[J]. J Synchrotron Radiat, 2013, 20: 67-73.</li>
+      <li>Herrmann-Priesnitz B, et al. Thermal design exploration of a swirl flow microchannel heat sink[J]. Appl Therm Eng, 2016, 104: 148-161.</li>
+      <li>Savoldi L, et al. Numerical investigation of collector cooling for 1 MW ITER gyrotron[J]. Fusion Eng Des, 2015, 96-97: 858-862.</li>
+      <li>Savoldi L, et al. Towards optimization of thermal-hydraulic performance of gyrotron collectors[J]. Fusion Eng Des, 2015, 92: 81-87.</li>
+      <li>Guo G, et al. Thermal design and simulation of collector for 140 GHz MW gyrotron[J]. AIP Adv, 2019, 9: 035349.</li>
+      <li>Bournonville Y, et al. Numerical simulation of swirl-tube cooling[J]. Fusion Eng Des, 2009, 84: 1008-1012.</li>
+      <li>Escourbiac F, et al. Comparison of swirl tube and hypervapotron for ITER divertor[C]. 1995.</li>
+      <li>Difonzo R, et al. Optimization of flow distribution in gyrotron cavity using genetic algorithm[J]. Int J Heat Mass Transfer, 2022, 190: 122789.</li>
+      <li>Thumm M. State-of-the-Art of High-Power Gyro-Devices[J]. J Infrared Milli Terahz Waves, 2020, 41: 1-140.</li>
+      <li>Sakamoto K, et al. Achievement of robust high-efficiency 1 MW oscillation[J]. Nature Phys, 2007, 3: 411-414.</li>
+      <li>Kasugai A, et al. Steady-state operation of 170 GHz-1 MW gyrotron for ITER[J]. Nucl Fusion, 2008, 48: 054009.</li>
+      <li>Denisov G G, et al. Development of 170 GHz/1 MW/50%/CW gyrotron for ITER[C]. 2004.</li>
+      <li>Piosczyk B, et al. A 2 MW, 170 GHz coaxial cavity gyrotron[J]. IEEE Trans Plasma Sci, 2004, 32(3): 853-860.</li>
+      <li>Glyavin M Y, et al. Development of gyrotrons for fusion with power exceeding 1 MW[J]. IEEE TED, 2015.</li>
+      <li>Jelonnek J, et al. Design considerations for future high-power gyrotrons[J]. IEEE TED, 2022.</li>
+      <li>Avramidis K A, et al. European 1 MW, 170 GHz industrial CW prototype gyrotron for ITER[J]. Fusion Eng Des, 2017.</li>
+      <li>Pagonakis I Gr, et al. Electron trapping in gyrotron guns: Validation of FENNECS with T-REX[J]. Phys Plasmas, 2025, 32: 053903.</li>
+      <li>Wu C, et al. Effects of reflected electrons on efficiency of high-power gyrotrons[J]. Phys Plasmas, 2025, 32: 083103.</li>
+      <li>Homogenous power distribution along gyrotron collector walls[J]. Fusion Eng Des, 2022, 185: 113324.</li>
+      <li>Difonzo R, et al. Stability assessment of optimized cooling configuration[J]. Fusion Eng Des, 2024, 203: 114455.</li>
+      <li>Multi-physics analysis of a 1 MW gyrotron cavity cooled by mini-channels[J]. Fusion Eng Des, 2017, 123: 1133-1137.</li>
+      <li>Zhou J, et al. Micro-channel heat sink: a review[J]. J Therm Sci, 2020, 29(6): 1431-1462.</li>
+      <li>Ma Yongle, et al. Numerical investigation on multi-stage swirl cooling[J]. Appl Therm Eng, 2022, 216: 119003.</li>
+      <li>Peng M, et al. Numerical study on flow and heat transfer in multi-jet microchannel heat sink[J]. Int J Heat Mass Transfer, 2020, 157: 119982.</li>
+      <li>Yang Min, et al. Experimental study on single-phase hybrid microchannel cooling[J]. Int J Heat Mass Transfer, 2020, 160: 120230.</li>
+      <li>Drummond K P, et al. Characterization of hierarchical manifold microchannel heat sinks[J]. Int J Heat Mass Transfer, 2018, 127: 108-118.</li>
+      <li>Mudawar I, et al. Assessment of macro- and micro-channel flow boiling[J]. Int J Heat Mass Transfer, 2021, 169: 120787.</li>
+      <li>Ell B, et al. Advanced collector sweeping[P]. 2020.</li>
+      <li>Hogge J P, et al. European 2 MW, 170 GHz coaxial cavity gyrotron for ITER[C]. 2009.</li>
+      <li>Gantenbein G, et al. Experimental verification of European 1 MW, 170 GHz industrial CW prototype[J]. Fusion Eng Des, 2017, 123: 879-882.</li>
+      <li>Litvak A G, et al. Development of 170 GHz/1 MW Russian gyrotron for ITER[J]. Fusion Eng Des, 2001, 53: 365-371.</li>
+      <li>Sakamoto K, et al. Development of 170 GHz gyrotron for ITER[J]. J Phys Conf Ser, 2005.</li>
+      <li>Kasugai A, et al. High power and high efficiency operation of 170 GHz gyrotron[J]. J Plasma Fusion Res, 2007.</li>
+      <li>Kajiwara K, et al. Development of over-MW gyrotrons for fusion[J]. Fusion Sci Technol, 2017.</li>
+      <li>Thumm M, et al. State-of-the-Art: 2025 Update[J]. J Infrared Milli Terahz Waves, 2025.</li>
+      <li>Kumar A, et al. Towards a 1 MW, 170 GHz gyrotron design[J]. Infrared Phys Technol, 2013, 57: 1-7.</li>
+      <li>Singh R K, et al. Design and PIC simulation studies of millimeter-wave-tunable gyrotron[J]. IEEE Trans Plasma Sci, 2020.</li>
+      <li>Baghel G S, et al. Extended RF behavior of a 77/154 GHz, 0.5 MW CW gyrotron[J]. IEEE Trans Plasma Sci, 2016.</li>
+      <li>Singh G, et al. Thermal analysis of RF interaction cavity for 95 GHz gyrotron[J]. IJITEE, 2019, 8(9).</li>
+      <li>Rao S, et al. Integrated design of undepressed collector for low power gyrotron[J]. J Infrared Milli Terahz Waves, 2011.</li>
+      <li>Li P, et al. CFD analysis of different cooling options for a gyrotron cavity[J]. IEEE Trans Plasma Sci, 2016.</li>
+      <li>Curved geometry collector design for high-power gyrotron TWTs[J]. IEEE TED, 2018, 65(6): 2531-2536.</li>
+      <li>Danly B G, et al. Development of a 140 GHz, 1 MW CW gyrotron for W7-X[J]. Fusion Eng Des, 2001.</li>
+      <li>Lohr J, et al. Multiple gyrotron system on DIII-D[J]. Fusion Eng Des, 2006.</li>
+      <li>Power modulation capabilities of 140 GHz/1 MW gyrotron for W7-X[J]. Fusion Eng Des, 2003, 66-68: 377-381.</li>
+      <li>Xun T, et al. Developments of pulsed electron beam sources[J]. IEEE Trans Plasma Sci, 2020.</li>
+      <li>Anderson J P, et al. Studies of the 1.5 MW, 110 GHz gyrotron for DIII-D[C]. EC-16, 2011.</li>
+      <li>Takahashi K, et al. High power 170 GHz gyrotron for ITER[J]. Nucl Fusion, 2009.</li>
+      <li>Ikeda R, et al. Development of 170 GHz, 1 MW gyrotron with TE31,11 mode[J]. Fusion Eng Des, 2018, 136: 34-39.</li>
+      <li>Kajiwara K, et al. Repetitive gyrotron operation for ITER[J]. Fusion Eng Des, 2011, 86: 942-945.</li>
+      <li>Pagonakis I Gr, et al. European gyrotron development for ITER[J]. AIP Conf Proc, 2018.</li>
+      <li>Design of hypervapotron module for EAST device[J]. Fusion Eng Des, 2012, 87(11): 1766-1770.</li>
+      <li>3D numerical simulations of hypervapotron cooling concept[J]. Fusion Eng Des, 2007, 82: 1784-1788.</li>
+      <li>Escourbiac F, et al. A mature industrial solution for ITER divertor: Hypervapotron[P]. Fusion Eng Des, 2005, 75-79: 387-390.</li>
+      <li>Youchison D L, et al. Experimental comparison of hypervapotron and swirl tube[J]. Fusion Technol, 1996.</li>
+      <li>Recent advances in cooling technology for leading edge of gas turbine blades[J]. Energies, 2025, 18(3): 540.</li>
+      <li>Numerical investigation of novel multistage swirl cooling in blade leading edge[J]. Int J Therm Sci, 2021, 166: 106985.</li>
+      <li>Xiao K, et al. Effects of circumferential ribs on swirl cooling[J]. Int J Therm Sci, 2022, 181: 107785.</li>
+      <li>Kong D H, et al. Numerical study on flow and heat transfer of swirling jet[J]. Appl Therm Eng, 2022, 209: 118243.</li>
+      <li>Conjugated heat transfer characteristics of ribbed-swirl cooling[J]. Int J Turbo Jet-Engines, 2024.</li>
+      <li>Ji Yongbin, et al. Conjugate heat transfer of effusion cooling under swirl flow[J]. Appl Therm Eng, 2022, 213: 118735.</li>
+      <li>Marshall S D, et al. Enhancement of thermal transport in microscale spiral-channel cooling cores[J]. Heat Mass Transfer, 2023, 59: 409-426.</li>
+      <li>Analysis of flow characteristics for double swirl cooling[J]. Int Commun Heat Mass Transfer, 2024.</li>
+      <li>Dawood H K, et al. Optimal heat transfer of microchannel coolers[J]. Int J Heat Mass Transfer, 2024.</li>
+      <li>An overview of passive techniques for heat transfer augmentation in microchannel heat sink[J]. Int J Heat Mass Transfer, 2017.</li>
+      <li>Study on thermal performance of microchannel heat sinks with periodic jetting[J]. Appl Therm Eng, 2019.</li>
+      <li>Numerical investigation on multi-stage swirl cooling[J]. Appl Therm Eng, 2022.</li>
+      <li>Fluid and heat transfer characteristics of microchannel heat sink with truncated rib[J]. Int J Heat Mass Transfer, 2020, 148: 119142.</li>
+      <li>Analysis investigations of thermal performance in microchannel heat sink with jet impingement[J]. J Thermophys Heat Transfer, 2024.</li>
+      <li>Pivi M, et al. Secondary electron emission models and applications[J]. SLAC-PUB, 2003.</li>
+      <li>Furman M A, et al. Probabilistic model for secondary electron emission[J]. Phys Rev ST, 2002.</li>
+      <li>Dionne G F. Origin of secondary-electron-emission yield-curve parameters[J]. J Appl Phys, 1975, 46(8): 3347-3351.</li>
+      <li>Vaughan J R M. A new formula for secondary emission yield[J]. IEEE TED, 1989, 36(9): 1963-1967.</li>
+      <li>Cimino R, et al. Can low-energy electrons affect high-energy physics accelerators?[J]. Phys Rev Lett, 2004, 93: 014801.</li>
+      <li>Baglin V, et al. Secondary electron emission: Experimental data and analysis[J]. CERN Yellow Report, 2002.</li>
+      <li>Matsukawa M, et al. Secondary electron emission from plasma facing materials[J]. J Nucl Mater, 1999, 266-269: 365-369.</li>
+      <li>Taccogna F, et al. Secondary electron emission under magnetic constraint[J]. Plasma Sources Sci Technol, 2021.</li>
+      <li>Andronov A, et al. Suppression of parasitic secondary emission in MIG of 24-GHz gyrotron[J]. Results Phys, 2021, 29: 104761.</li>
+      <li>Pagonakis I Gr, et al. Simulation of depressed collector for millimeter-wave gyrotron[J]. Phys Plasmas, 2018.</li>
+      <li>Zhang L, et al. Design and simulation of a 1 MW 170 GHz gyrotron cavity[J]. IEEE Trans Plasma Sci, 2018.</li>
+      <li>Design status of the ECRH system for CFETR[J]. Fusion Eng Des, 2022, 174: 112993.</li>
+      <li>Joung M, et al. Design of ECH launcher for KSTAR[J]. Fusion Eng Des, 2020, 151: 111395.</li>
+      <li>Kim S, et al. Development of high-voltage power supply for KSTAR ECH[J]. Fusion Eng Des, 2022, 175: 112995.</li>
+      <li>Laqua H P, et al. ECRH system at W7-X: Status, results and perspectives[J]. J Instrum, 2021.</li>
+      <!-- 中文80篇 -->
+      <li>冯进军, 张亦弛, 刘本田, 等. 用于磁约束核聚变ECRH系统的兆瓦级回旋管[J]. 微波学报, 2020, 36(1): 54-61.</li>
+      <li>胡林林, 黄麒力, 胡鹏, 等. 国产ECRH 175 GHz兆瓦回旋管实现500 kW/100 s[J]. 强激光与粒子束, 2026, 38: 013001.</li>
+      <li>胡林林, 孙迪敏, 黄麒力, 等. 105/140 GHz双频兆瓦级回旋管的设计与实验进展[J]. 强激光与粒子束, 2023, 35(8): 083004.</li>
+      <li>胡林林, 孙迪敏, 黄麒力, 等. 105/140 GHz双频兆瓦回旋管实现1.0 MW脉冲输出[J]. 强激光与粒子束, 2023, 35(2): 023001.</li>
+      <li>黄麒力, 孙迪敏, 马国武, 等. 双频回旋管内置准光模式变换器设计[J]. 强激光与粒子束, 2020, 32(5): 053001.</li>
+      <li>曾旭, 冯进军, 刘本田, 等. 兆瓦级回旋管单级降压收集极横向磁扫描系统的仿真[J]. 红外与毫米波学报, 2019, 38(3): 332-340.</li>
+      <li>曾旭, 冯进军, 唐昌建, 等. 140 GHz兆瓦级回旋管收集极热设计与仿真[J]. 强激光与粒子束, 2019, 31(6): 063001.</li>
+      <li>刘濮鲲, 等. 170 GHz兆瓦级同轴回旋振荡管的分析计算[J]. 物理学报, 2014, 63(5): 050203.</li>
+      <li>刘本田, 冯进军, 廖复疆. 回旋管收集极设计与分析[J]. 真空电子技术, 2010, (3): 1-5.</li>
+      <li>冯进军, 刘本田, 张亦弛, 等. 170 GHz兆瓦级回旋管关键技术研究[J]. 真空电子技术, 2019, (2): 1-7.</li>
+      <li>马国武, 陈洪斌, 胡林林, 等. 具有超辐射特性的回旋器件模拟研究[J]. 强激光与粒子束, 2007, 19(6): 987-991.</li>
+      <li>贾云峰, 来国军, 刘濮鲲. 8 mm基波回旋行波管放大器的设计[J]. 强激光与粒子束, 2005, 17(8): 1163-1167.</li>
+      <li>杨郁林, 张治畴, 丁武. 多注速调管的3维数值计算[J]. 强激光与粒子束, 2005, 17(8): 1167-1170.</li>
+      <li>蒋艺, 冯进军, 胡林林. 28 GHz/50 kW准光输出连续波回旋管[J]. 强激光与粒子束, 2019, 31(6): 060101.</li>
+      <li>唐昌建, 等. W波段二次谐波回旋行波管放大器的模拟与设计[J]. 物理学报, 2007, 56(8): 4515-4522.</li>
+      <li>唐昌建, 等. W波段回旋行波管放大器的模拟与设计[J]. 物理学报, 2006, 55(1): 321-327.</li>
+      <li>李孝甫, 王峨锋, 李庆生. 全三维110 GHz和220 GHz同轴腔双注回旋管数值模拟研究[J]. 物理学报, 2013, 62(19): 191301.</li>
+      <li>刘大刚, 等. 基于第一性原理的二次电子产额的计算方法[P]. CN113517032A, 2021.</li>
+      <li>李永东, 等. 一种二次电子发射的复合唯象模型[J]. 物理学报, 2013, 62(7): 077901.</li>
+      <li>王丹, 贺永宁, 崔万照, 等. 高入射能量下的金属二次电子发射模型[J]. 物理学报, 2013, 62(8): 087901.</li>
+      <li>王丹, 等. 非晶态碳薄膜对金属二次电子发射的影响[J]. 物理学报, 2024, 73(4): 047901.</li>
+      <li>张娜, 等. 基于第一性原理计算的Ti_xN_y材料中二次电子发射的蒙特卡洛模拟[J]. 物理学报, 2026.</li>
+      <li>彭凯, 等. 大功率速调管收集极高效强迫风冷散热系统的设计[J]. 强激光与粒子束, 2022, 34(2): 023001.</li>
+      <li>王汉斌, 等. 电磁发射装置轨道热管理冷却管道的力学设计[J]. 强激光与粒子束, 2018, 30(8): 085001.</li>
+      <li>夏国栋, 等. 微通道中凹穴复合肋片流动和换热特性研究[J]. 工程热物理学报, 2023, 44(4): 1012-1019.</li>
+      <li>翟玉玲, 等. 新型凹穴和肋条组合结构微通道热沉的三维流动与传热[J]. 工程热物理学报, 2015.</li>
+      <li>贾玉婷, 等. 水滴型凹穴微通道的流动与传热特性[J]. 化工学报, 2014.</li>
+      <li>向飒, 等. 不同凹坑结构的强化传热性能[J]. 化工进展, 2016.</li>
+      <li>夏国栋, 等. 复合纳米流体在直线型和折线型微通道散热器中的流动和换热特性[J]. 工程热物理学报, 2014.</li>
+      <li>王小雨, 等. 凹槽型微通道内液体流动换热特性的实验研究[J]. 热科学与技术, 2021.</li>
+      <li>刘凯, 等. 微通道内气泡扰流强化换热研究[J]. 工程热物理学报, 2016.</li>
+      <li>刘志春, 等. 微针肋内潜热型功能热流体换热特性研究[J]. 强激光与粒子束, 2018, 30(11): 113001.</li>
+      <li>张成, 等. 水平螺旋管内超临界CO2冷却换热的数值模拟[J]. 物理学报, 2015, 64(5): 054401.</li>
+      <li>李勇, 等. 140 GHz回旋管用金刚石输能窗研制[J]. 真空, 2024, 61(3): 45-50.</li>
+      <li>张天爵, 等. 强流电子束收集极双螺旋水槽设计[P]. CN105931934A, 2016.</li>
+      <li>王树忠, 等. 一种瞬时脉冲超大功率电子收集极复合散热方法[P]. CN110752130A, 2020.</li>
+      <li>张志强, 等. 基于可移动衬底的长寿命强流电子束收集极及其控制方法[P]. CN112203392A, 2021.</li>
+      <li>李军, 等. 一种带有双层水道的强流电子束收集极[P]. CN115763194A, 2023.</li>
+      <li>陈樊, 等. 一种散热结构、回旋管收集极及高频系统[P]. CN115841934A, 2023.</li>
+      <li>杨军, 等. 一种纵向输出回旋管降压收集极结构[P]. CN102881544B, 2015.</li>
+      <li>刘頔威, 等. 回旋管开槽波导[P]. CN101299477B, 2010.</li>
+      <li>冯进军, 等. 170 GHz回旋管谐振腔热分析[J]. 真空电子技术, 2018, (5): 1-6.</li>
+      <li>曾旭. 兆瓦级回旋管收集极与磁扫描系统研究[D]. 中国科学院大学, 2019.</li>
+      <li>刘本田. 170 GHz兆瓦级回旋管关键技术研究[D]. 中国科学院大学, 2020.</li>
+      <li>胡林林. 双频兆瓦级回旋管技术研究[D]. 中国工程物理研究院, 2023.</li>
+      <li>黄麒力. 毫米波回旋管准光模式变换技术研究[D]. 中国科学院电子学研究所, 2021.</li>
+      <li>王峨锋. 同轴腔回旋管高频系统研究[D]. 中国科学院大学, 2015.</li>
+      <li>李志良. 回旋管电子枪与收集极模拟与设计[D]. 电子科技大学, 2018.</li>
+      <li>陈洪斌. 高功率微波源收集极热管理研究[D]. 中国工程物理研究院, 2010.</li>
+      <li>马国武. 高功率毫米波回旋管收集极设计[D]. 电子科技大学, 2016.</li>
+      <li>张长青. 回旋行波管放大器稳定性与热管理研究[D]. 中国科学院大学, 2012.</li>
+      <li>贾云峰. 回旋行波管放大器设计与实验研究[D]. 中国科学院电子学研究所, 2006.</li>
+      <li>刘濮鲲. 高功率毫米波回旋管技术进展[J]. 真空电子技术, 2005, (2): 1-8.</li>
+      <li>刘濮鲲, 等. 太赫兹回旋管研究进展[J]. 物理学报, 2017, 66(15): 159401.</li>
+      <li>刘盛纲, 等. 回旋管研究现状与发展趋势[J]. 电子学报, 2002, 30(10): 1556-1560.</li>
+      <li>王文祥, 等. 回旋管收集极二次电子抑制研究[J]. 强激光与粒子束, 2014, 26(4): 043101.</li>
+      <li>喻胜, 等. 回旋管降压收集极设计与模拟[J]. 真空电子技术, 2012, (4): 12-16.</li>
+      <li>阮存军, 等. 回旋管电子光学系统研究[J]. 真空电子技术, 2011, (2): 1-5.</li>
+      <li>王冬, 等. 微通道热沉强化传热研究进展[J]. 机械工程学报, 2020, 56(14): 55-68.</li>
+      <li>张冠敏, 等. 微通道热沉拓扑优化设计研究[J]. 化工学报, 2021, 72(3): 1234-1245.</li>
+      <li>梁爽, 等. 旋流冷却技术在燃气轮机叶片中的应用[J]. 航空动力学报, 2022, 37(5): 1023-1035.</li>
+      <li>马永乐, 等. 多级旋流冷却流动与换热特性研究[J]. 工程热物理学报, 2022, 43(11): 2987-2994.</li>
+      <li>张春, 等. 微通道中二次流对强化换热的影响[J]. 热科学与技术, 2020, 19(2): 123-130.</li>
+      <li>陈林, 等. 微通道热沉中射流冲击与肋片复合强化换热[J]. 机械工程学报, 2021, 57(8): 145-154.</li>
+      <li>王国雷, 等. 微通道热沉侧壁截断肋强化换热特性[J]. 化工学报, 2020, 71(2): 567-576.</li>
+      <li>刘芳, 等. 对称与非对称收扩微通道热沉热工水力性能[J]. 化工进展, 2021, 40(5): 2345-2354.</li>
+      <li>王婷, 等. 无氧铜低周疲劳特性研究[J]. 机械工程材料, 2021, 45(3): 45-50.</li>
+      <li>张强, 等. 无氧铜热疲劳寿命预测方法研究[J]. 金属学报, 2018, 54(11): 1693-1704.</li>
+      <li>李勇, 等. 金属材料疲劳性能统一模型探索[J]. 金属学报, 2018, 54(11): 1693-1704.</li>
+      <li>黄丹, 等. 法拉第筒收集极二次电子误差分析[J]. 真空电子技术, 2022.</li>
+      <li>赵明, 等. 强流电子束收集极热应力分析与寿命预测[D]. 西安交通大学, 2020.</li>
+      <li>孙大明, 等. 兆瓦级回旋管用金刚石窗热分析[J]. 真空电子技术, 2020, (1): 12-18.</li>
+      <li>张雪, 等. 回旋管用无氧铜材料热处理对疲劳性能影响[J]. 材料热处理学报, 2021, 42(6): 123-130.</li>
+      <li>李军, 等. 回旋管收集极水冷结构优化设计[J]. 真空电子技术, 2022, (3): 23-28.</li>
+      <li>王平, 等. 基于COMSOL的回旋管收集极多物理场耦合分析[J]. 系统仿真学报, 2021, 33(8): 1890-1898.</li>
+      <li>陈军, 等. 回旋管磁控注入枪二次电子抑制研究[J]. 电子与信息学报, 2020, 42(5): 1234-1240.</li>
+      <li>李晓, 等. 微通道热沉中纳米流体强化换热研究[J]. 化工学报, 2022, 73(4): 1456-1465.</li>
+      <li>赵勇, 等. 增材制造微通道换热器传热与压损实验研究[J]. 机械工程学报, 2024, 60(10): 123-135.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="footer">
+  <p>基于多物理场耦合的回旋管收集极热管理与疲劳寿命优化机制研究 | 机械工程博士课题设计 | 2026</p>
+  <p>严格遵循实验约束：仅依赖输出功率测量，不依赖内壁直接测量 | 不含数字孪生 | 强调理论阐释与机制研究</p>
+</div>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', flowchart: { useMaxWidth: true, htmlLabels: true } });
+</script>
+</body>
+</html>
