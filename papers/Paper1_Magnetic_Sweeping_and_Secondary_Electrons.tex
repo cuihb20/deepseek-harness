@@ -1,0 +1,712 @@
+\documentclass[12pt]{iopart}
+\usepackage{iopams}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{threeparttable}
+\usepackage{hyperref}
+
+\begin{document}
+
+\title[EC-FIDE magnetic sweeping and secondary-electron partition in a 170 GHz gyrotron collector]{Eddy-current pre-compensated flux-inverse dwell-equalized magnetic sweeping and multi-generation secondary-electron energy partition in a 170 GHz/1 MW fusion gyrotron collector}
+
+\author{Research Team}
+\address{Department of Fusion Engineering and High-Power Microwave Technology}
+
+\begin{abstract}
+Continuous-wave 170 GHz megawatt-class electron cyclotron resonance heating (ECRH) gyrotrons face severe inner-wall thermal loading inside single-stage depressed collectors, where the unswept spent electron beam deposits peak heat fluxes exceeding $3000\mathrm{ W cm}^{-2}$ on oxygen-free high-conductivity (OFHC) copper against an engineering design target of $450\mathrm{ W cm}^{-2}$ and a thermal-fatigue ceiling near $500\mathrm{ W cm}^{-2}$. Conventional transverse or vertical field sweeping waveforms (sinusoidal, triangular, trapezoidal, and amplitude-modulated) suffer from turning-point dwell spikes and eddy-current attenuation in the 10 mm thick copper wall, while empirical "advanced waveforms" lack closed-form compensation for both finite-wall skin shielding and nonlinear beam-landing sensitivity. Here we establish a coupled electromagnetic--orbit--space-charge--secondary-electron modeling framework for a five-coil coaxial dynamic axial sweeping system ($L = 0.69\mathrm{ m}$, $R_w = 0.175\mathrm{ m}$, $I_\mathrm{pk} \le 35\mathrm{ A}$) retaining the superconducting stray field $B_0 (z) = 0.04768 \exp (-3.956 z)\mathrm{ T}$, and introduce an Eddy-Current Pre-Compensated Flux-Inverse Dwell-Equalized (EC-FIDE) synthesis augmented by full-orbit Iterative Learning Control (ILC). A three-layer decomposition---minimum-copper-loss flux allocation, two-stage minimax--total-variation linear programming yielding a provable $256.6\mathrm{ W cm}^{-2}$ lower bound, and harmonic Tikhonov inverse filtering against a 552-ring axisymmetric wall circuit ($\tau _1 = 35.4\mathrm{ ms}$ at $150 ^\circ \mathrm{C}$)---reduces the 1 MW, 5 Hz time-averaged 2-D peak heat flux from $3196\mathrm{ W cm}^{-2}$ (unswept) and $734$--$815\mathrm{ W cm}^{-2}$ (standard waveforms) to $286.5$--$318.3\mathrm{ W cm}^{-2}$ across full-span coil configurations and rescues the severely truncated upstream three-coil case (\texttt{Case 2}, C1--C3) from $1029\mathrm{ W cm}^{-2}$ to $438.9\mathrm{ W cm}^{-2}$ at 2 Hz. Independent 3-D CST Particle Studio tracking corroborates the five-coil landing topology, and 24-run joint Monte Carlo analysis confirms a 95th-percentile peak of $310\mathrm{ W cm}^{-2}$ ($q_\mathrm{max} \le 316\mathrm{ W cm}^{-2}$) versus $782\mathrm{ W cm}^{-2}$ for triangular sweeping. Coupling relativistic Boris trajectories with an axisymmetric Poisson solver ($\varphi _\mathrm{min} \approx -4.1$ to $-4.6\mathrm{ kV}$), Furman--Pivi/Reuter--Arnal secondary-electron yields, and CASINO-like copper scattering further shows that dynamic sweeping leaves intrinsic yield parameters unchanged while confining $95.6$--$97.9\%$ of first-generation secondaries to the wall, restricting net magnetron-injection-gun (MIG)/cavity backstreaming escape to $Y_\mathrm{esc} = (1.8$--$2.6) \times 10^{-3}$ per primary ($87 \times$ suppressed by space charge), and redistributing $31$--$40\%$ of incident beam power $+32$ to $+39\mathrm{ mm}$ downstream via magnetic-mirror drift, which provides a $10$--$17\%$ peak heat-flux relief ($242$--$392\mathrm{ W cm}^{-2}$) below primary-only conservative design bounds.
+\end{abstract}
+
+\noindent{\it Keywords\/}: 170 GHz gyrotron, depressed collector, dynamic magnetic sweeping, eddy-current compensation, iterative learning control, secondary electron emission, space charge
+
+\maketitle
+
+
+\section{IntroductionHigh-power continuous-wave (CW) gyrotrons operating at $170\mathrm{ GHz}$ in high-order cavity modes such as $\mathrm{TE}_{25,10}$ or $\mathrm{TE}_{31,8}$ serve as primary radio-frequency sources for electron cyclotron resonance heating (ECRH) and current drive (ECCD) on ITER, W7-X, JT-60SA, EAST, and future fusion power plants \cite{ref1,ref4}. Even when single-stage depressed-collector (SDC) energy recovery lifts total electrical efficiency from approximately $30\%$ to $50\%$, a $1\mathrm{ MW}$ RF output tube must still dissipate $P_\mathrm{coll} \approx 1\mathrm{ MW}$ of spent electron beam kinetic power onto its cylindrical copper collector wall \cite{ref5,ref6}. Without active spreading, the rapidly decaying stray field of the main superconducting magnet guides the annular beam onto a narrow axial band ($\approx 35\mathrm{ mm}$ FWHM), generating local surface heat fluxes of $2.8$--$3.2\mathrm{ kW cm}^{-2}$---roughly sixfold higher than the steady thermomechanical limit of oxygen-free high-conductivity (OFHC) copper ($\approx 500\mathrm{ W cm}^{-2}$) and well above the conventional engineering design ceiling of $450\mathrm{ W cm}^{-2}$ \cite{ref6,ref8}.}
+
+
+Axial ("vertical") and transverse magnetic sweeping coils wrapped outside the water-cooled collector jacket distribute this localized beam power across a larger wetted surface area \cite{ref7,ref9}. However, achieving near-uniform time-averaged power density within compact coaxial coil slots and modest solid-state power supplies ($I_\mathrm{pk} \le 35\mathrm{ A}$) exposes three intertwined physical bottlenecks that conventional sweeping methods leave unresolved:
+\begin{enumerate}
+  \item \emph{Turning-point dwell singularities and eddy-current shielding.} Standard periodic current waveforms---sinusoidal (SIN), triangular (TRI), trapezoidal (TRAP), sawtooth (SAW), and simple amplitude- or frequency-modulated variants (AMS, LFM, MFS) \cite{ref10,ref12}---slow down or dwell near stroke extrema and map nonlinearly onto axial beam position because the superconducting background flux $B_0 (z)$ decays exponentially along the collector. Simultaneously, the $10\mathrm{ mm}$ thick copper wall acts as a distributed low-pass inductive shield whose skin attenuation ($|H(5\mathrm{ Hz})| \approx 0.60$--$0.70$) and $41$--$54 ^\circ$ phase lag distort sharp waveform turnarounds and shrink the effective stroke \cite{ref7,ref8}. Even heuristic "advanced waveforms" optimized empirically \cite{ref11,ref13} or dual-frequency amplitude modulation \cite{ref12} struggle to hold 1 MW time-averaged peak fluxes below $500$--$560\mathrm{ W cm}^{-2}$ under realistic eddy walls and coil current limits, while $E \times B$ transverse electric sweeping introduces high-voltage feedthrough and breakdown complexity \cite{ref14,ref15}.
+  \item \emph{Guiding-center breakdown and coil-subset truncation.} In the collector expansion zone, the electron Larmor radius grows toward several millimeters while $r_L |\nabla B| / B$ reaches $O(0.1)$, breaking strict adiabatic guiding-center invariants and shifting actual landing coordinates downstream by $7$--$15\mathrm{ mm}$ relative to simple flux-surface intersections. Furthermore, partial coil failures or restricted coil subsets (such as upstream-only coils C1--C3) can trap the beam in a narrow upstream corridor unless inverse synthesis explicitly adapts both dwell weighting and sweep frequency.
+  \item \emph{Coupled secondary-electron (SE) and backscattered-electron (BSE) cascades.} Roughly $25\mathrm{ keV}$ spent electrons striking copper at grazing angles ($60 ^\circ$--$80 ^\circ$ to the wall normal) produce total secondary plus backscattered yields near unity \cite{ref16,ref18}. Existing collector SE studies using ESRAY or Particle-in-Cell solvers \cite{ref19,ref21} either omit dynamic multi-coil eddy fields and self-consistent 2-D space-charge potential wells or leave unanswered two crucial operational questions: (i) whether dynamic sweeping increases net backstreaming escape toward the RF cavity, and (ii) whether re-landing secondaries create localized hot spots or redistribute energy away from turnaround peaks.
+\end{enumerate}
+
+
+To clarify the contribution of the present work against prior art, we make an explicit \textbf{originality and scope declaration}. First, rather than deploying high-dimensional evolutionary searches (differential evolution or NSGA-II across 105+ Fourier parameters \cite{ref22,ref23}) or heuristic waveform shaping \cite{ref11,ref12}, we formulate a deterministic \textbf{three-layer Eddy-Current Pre-Compensated Flux-Inverse Dwell-Equalized (EC-FIDE) synthesis coupled with full-orbit Iterative Learning Control (ILC)}. By exploiting a minimum-copper-loss flux allocation, a two-stage minimax--total-variation linear program (LP) over full-orbit footprint kernels, monotonic inverse dwell mapping, harmonic Tikhonov eddy pre-compensation via a 552-ring wall circuit, and closed-loop ILC trajectory correction, EC-FIDE attains a provable lower-bound baseline and slashes 1 MW peak fluxes to $286.5$--$318.3\mathrm{ W cm}^{-2}$ across all full-span coil cases while rescuing the previously infeasible three-coil \texttt{Case 2} ($1029 \rightarrow 438.9\mathrm{ W cm}^{-2}$). Second, we couple a four-generation Furman--Pivi/Reuter--Arnal Monte Carlo cascade and a CASINO-like screened-Rutherford/Joy--Luo copper depth-dose model with relativistic Boris full-orbit tracking and axisymmetric Poisson space charge, and identify a shift-invariant non-negative least-squares (NNLS) energy redistribution kernel $k(\Delta z)$ showing that magnetic-mirror drift shifts $31$--$40\%$ of incident energy $+32$ to $+39\mathrm{ mm}$ downstream, lowering turnaround peak heat fluxes by $10$--$17\%$. Third, we explicitly acknowledge the \textbf{experimental data boundary}: internal collector wall thermometry, spatially resolved surface heat-flux sensors, and in-vacuum secondary-electron current probes are absent on sealed CW fusion gyrotrons, where operational diagnostics consist only of external calorimetry and whole-tube power balance. Consequently, all inner-wall heat-flux maps, eddy-current gains, and SE escape budgets reported here constitute physics-grounded numerical predictions calibrated against analytical asymptotes and independent 3-D CST Particle Studio verification rather than direct internal-wall measurements; every modeling assumption and parameter uncertainty is explicitly audited.
+
+The remainder of this paper is organized as follows. Section 2 derives the coupled background/coil/eddy electromagnetic field model, relativistic Boris beam phase-space equations, space-charge solver, uniformity metric hierarchy, and SE/CASINO cascade physics. Section 3 details the EC-FIDE + full-orbit ILC synthesis algorithm. Section 4 benchmarks EC-FIDE against ten competing waveforms, presents component ablations, validates six coil configurations against CST Particle Studio, establishes $0.25$--$2.0\mathrm{ MW}$ scaling limits, and quantifies parametric and Monte Carlo robustness. Section 5 resolves SE impact kinematics, space-charge escape suppression, sub-micron copper depth-dose profiles, and the NNLS cascade heat-flux relief kernel. Sections 6 and 7 discuss engineering design rules, experimental validation pathways, and conclusions.
+
+
+\section{Physical Apparatus, Beam Phase Space, and Coupled Modeling}
+
+
+
+\subsection{Collector geometry, baseline power balance, and source-free continuation of $B_0 (z)$}
+
+
+The target apparatus is a cylindrical single-stage depressed collector for a $170\mathrm{ GHz}$, $\mathrm{TE}_{25,10}$ fusion gyrotron operating at nominal RF efficiency $\eta = 50\%$ \cite{ref5,ref24}. Key geometric, electrical, and beam baseline specifications are summarized in table~\ref{tbl-baseline}. With cathode potential $-50\mathrm{ kV}$, body potential $+30\mathrm{ kV}$, and the collector held at ground ($0\mathrm{ V}$), electrons exiting the $80\mathrm{ keV}$ interaction cavity experience $30\mathrm{ kV}$ deceleration and strike the inner OFHC copper wall (inner radius $R_w = 0.175\mathrm{ m}$, axial length $L = 0.69\mathrm{ m}$, wall thickness $d = 10\mathrm{ mm}$, total cylindrical wall area $A_\mathrm{wall} = 2 \pi R_w L = 0.7587\mathrm{ m}^2$) with a mean kinetic energy of $25\mathrm{ keV}$ and total beam current $I_b = 40\mathrm{ A}$ ($P_\mathrm{coll} = 1.00\mathrm{ MW}$ at $1.00\mathrm{ MW}$ RF output).
+
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Baseline electromagnetic, geometric, and spent-beam parameters of the 170 GHz single-stage depressed collector.}
+\label{tbl-baseline}
+\footnotesize
+\begin{tabular}{lcc}
+\toprule
+Parameter & Baseline value & Physical basis / provenance \\ \midrule
+RF frequency \& mode & $170\mathrm{ GHz}$, $\mathrm{TE}_{25,10}$ & ITER/fusion ECRH baseline \cite{ref2,ref24} \\
+RF output / collector power & $P_\mathrm{out} = 1.0\mathrm{ MW}$ ($0.25$--$2.0\mathrm{ MW}$) & $\eta = 50\% \rightarrow P_\mathrm{coll} = P_\mathrm{out}$ ($I_b = 40\mathrm{ A}$ at 1 MW) \\
+Potentials (cathode / body / coll.) & $-50\mathrm{ kV}$ / $+30\mathrm{ kV}$ / $0\mathrm{ V}$ & SDC recovery; $30\mathrm{ kV}$ deceleration \\
+Cavity / landing beam energy & $\langle E_\mathrm{cav} \rangle = 55\mathrm{ keV}$ ($31$--$88\mathrm{ keV}$) & $\langle E_\mathrm{land} \rangle = 25\mathrm{ keV}$ ($1$--$58\mathrm{ keV}$), $\mathrm{Beta}(2.4, 3.3)$ \\
+Pitch ratio $s^2 = p_\perp ^2 / p^2$ & $\mathcal{N}(0.40, 0.12^2)$ on $[0.05, 0.85]$ & Cavity radius $R_b = 7.40 \pm 0.15\mathrm{ mm}$, $B_\mathrm{cav} = 6.72\mathrm{ T}$ \\
+Azimuthal asymmetry $g(\varphi )$ & $1 + 0.10 \cos (\varphi - 40 ^\circ ) + 0.05 \cos (2 \varphi - 100 ^\circ )$ & Peak-to-mean factor $\kappa _\varphi = 1.149$ \\
+Collector inner radius / length & $R_w = 0.175\mathrm{ m}$, $L = 0.69\mathrm{ m}$ & OFHC Cu ($d = 10\mathrm{ mm}$, $A_\mathrm{wall} = 0.7587\mathrm{ m}^2$) \\
+Background stray field $B_0 (z)$ & $0.04768 \exp (-3.956 z)\mathrm{ T}$ & $z \in [0, 0.69]\mathrm{ m}$; $k = 3.956\mathrm{ m}^{-1}$ \\
+Heat-flux design / material limit & $\le 450\mathrm{ W cm}^{-2}$ / $500\mathrm{ W cm}^{-2}$ & Time-averaged 2-D peak $q_\mathrm{max}$ \\
+Coil current hardware envelope & $I_\mathrm{pk} \le 35\mathrm{ A}$, $f_\mathrm{sw} = 5\mathrm{ Hz}$ ($2\mathrm{ Hz}$ Case 2) & Four-quadrant bipolar power supply \\
+\bottomrule
+\end{tabular}
+\end{threeparttable}
+\end{table}
+
+
+A critical unit verification concerns the external superconducting stray field specified as $B_0 (z) = 0.04768 \exp (-0.003956 z)\mathrm{ T}$. Interpreting the exponent literally in meters ($k = 0.003956\mathrm{ m}^{-1}$) yields a virtually flat field changing by only $0.27\%$ over $L = 0.69\mathrm{ m}$, keeping the beam collimated near $r \approx 88\mathrm{ mm}$ without intersecting the collector wall. Interpreting the coefficient in millimeters gives $k = 3.956\mathrm{ m}^{-1}$, decaying to $6.5\%$ of its entrance value across the collector length and matching the unswept beam touchdown near $z \approx 333\mathrm{ mm}$ \cite{ref8}. Because $B_0$ originates from external magnets with zero local currents inside the collector vacuum, $\nabla \times \mathbf{B}_0 = \mathbf{0}$ and $\nabla \cdot \mathbf{B}_0 = 0$, permitting unique axisymmetric off-axis continuation from $f(z) = B_{0 z}(0, z) = A e^{-k z}$ ($A = 0.04768\mathrm{ T}$):
+\begin{equation}
+B_{0 z}(r, z) = A e^{-k z} J_0 (k r), \quad B_{0 r}(r, z) = A e^{-k z} J_1 (k r), \quad A_{0 \varphi }(r, z) = (A / k) e^{-k z} J_1 (k r), \label{eq-b0}
+\end{equation}
+where $J_0$ and $J_1$ are Bessel functions of the first kind. At the collector wall ($k R_w = 0.692$), $J_0 (k R_w) = 0.883$; neglecting this $12\%$ radial drop shifts predicted touchdown locations downstream by several centimeters, making full Bessel continuation mandatory.
+
+
+\subsection{Five-coil coaxial engineering design and filamentary inductance matrix}
+
+
+Five coaxial normal-conducting solenoids (C1--C5) of axial lengths $[0.04, 0.08, 0.07, 0.32, 0.07]\mathrm{ m}$ are positioned outside an $8\mathrm{ mm}$ water-cooling annulus and $12\mathrm{ mm}$ structural jacket at inner winding radius $r_\mathrm{in} = 205\mathrm{ mm}$, separated by uniform $22.5\mathrm{ mm}$ inter-coil gaps and $10\mathrm{ mm}$ end clearances ($0.58 + 4 \times 0.0225 + 2 \times 0.01 = 0.69\mathrm{ m}$). Each winding employs round enameled copper wire (QZY-2/180, bare diameter $2.24\mathrm{ mm}$, insulated outer diameter $2.36\mathrm{ mm}$, pitch $2.40\mathrm{ mm}$, layer spacing $2.46\mathrm{ mm}$), yielding current density $J = 8.9\mathrm{ A mm}^{-2}$ at $I_\mathrm{pk} = 35\mathrm{ A}$. Upstream coils C1--C3 are wound in four layers to supply sufficient pushing ampere-turns against the strong entrance field, whereas the $320\mathrm{ mm}$ central coil C4 and end coil C5 use two layers to restrain inductance $L \propto N^2$ and terminal voltage $V \propto N^2 f$ (table~\ref{tbl-coils}).
+
+Every turn $m$ of radius $a_m$ at axial position $z_m$ is evaluated via exact circular-loop complete elliptic integrals $K(m_\mathrm{ell})$ and $E(m_\mathrm{ell})$ ($m_\mathrm{ell} = 4 a_m r / [(a_m + r)^2 + \zeta ^2]$, $\zeta = z - z_m$) rather than thin-sheet solenoid approximations:
+\begin{equation}
+A_\varphi (r, z) = \frac{\mu _0 I}{\pi \sqrt{m_\mathrm{ell}}} \sqrt{a_m / r} [ (1 - m_\mathrm{ell}/2) K(m_\mathrm{ell}) - E(m_\mathrm{ell}) ], \label{eq-ellip-a}
+\end{equation}
+\begin{equation}
+B_z (r, z) = \frac{\mu _0 I}{2 \pi \sqrt{(a_m + r)^2 + \zeta ^2}} [ K(m_\mathrm{ell}) + \frac{a_m^2 - r^2 - \zeta ^2}{(a_m - r)^2 + \zeta ^2} E(m_\mathrm{ell}) ], \label{eq-ellip-bz}
+\end{equation}
+\begin{equation}
+B_r (r, z) = \frac{\mu _0 I \zeta }{2 \pi r \sqrt{(a_m + r)^2 + \zeta ^2}} [ -K(m_\mathrm{ell}) + \frac{a_m^2 + r^2 + \zeta ^2}{(a_m - r)^2 + \zeta ^2} E(m_\mathrm{ell}) ]. \label{eq-ellip-br}
+\end{equation}
+Summing turn-by-turn filament mutual inductances $M_{a b} = \mu _0 \sqrt{a b} [(2/\sqrt{m_\mathrm{ell}} - \sqrt{m_\mathrm{ell}}) K(m_\mathrm{ell}) - (2/\sqrt{m_\mathrm{ell}}) E(m_\mathrm{ell})]$ with single-turn self-inductance $L_0 = \mu _0 a [\ln (8a/\rho _\mathrm{w}) - 7/4]$ yields the $5 \times 5$ inductance matrix $\mathbf{L}$ (figure~\ref{fig-coils}), cross-checked within $1$--$8\%$ against Wheeler's formula $L \approx \mu _0 N^2 \pi r_m^2 / (\ell + 0.9 r_m)$. Adjacent coils couple strongly ($M_{12..45} = [2.33, 3.67, 3.70, 1.83]\mathrm{ mH}$, maximum coupling $k_{12} = 0.412$), skip-one couplings drop to $k = 0.04$--$0.17$, and $k_{15} = 0.016$. Coils C1--C3 lie upstream of the Case 0 hotspot ($z \approx 333\mathrm{ mm}$) and push landing toward the entrance, whereas C4--C5 pull trajectories toward the endplate.
+
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Engineering winding parameters, resistances (including $2\mathrm{ m}$ leads), and filamentary self-inductances of the five coaxial sweeping coils.}
+\label{tbl-coils}
+\footnotesize
+\begin{tabular}{lccccc}
+\toprule
+Coil parameter & C1 & C2 & C3 & C4 & C5 \\ \midrule
+Total turns $N_k$ ($n_z \times n_r$) & $60$ ($15 \times 4$) & $128$ ($32 \times 4$) & $108$ ($27 \times 4$) & $264$ ($132 \times 2$) & $54$ ($27 \times 2$) \\
+Axial window (mm) & $10$--$50$ & $72.5$--$152.5$ & $175$--$245$ & $267.5$--$587.5$ & $610$--$680$ \\
+Inner / outer radius (mm) & 205 / 216.7 & 205 / 216.7 & 205 / 216.7 & 205 / 211.8 & 205 / 211.8 \\
+Wire length (m) & $81.5$ & $171.6$ & $145.1$ & $347.7$ & $72.7$ \\
+Resistance $R_k (60 ^\circ \mathrm{C})$ ($\Omega$) & $0.413$ & $0.869$ & $0.735$ & $1.760$ & $0.368$ \\
+Self-inductance $L_k$ (mH) & $2.97$ ($2.75^*$) & $10.78$ ($10.66^*$) & $8.12$ ($7.88^*$) & $23.35$ ($23.55^*$) & $2.05$ ($1.94^*$) \\
+Time constant $\tau _k = L_k / R_k$ (ms) & $7.2$ & $12.4$ & $11.1$ & $13.3$ & $5.6$ \\
+Max MMF $N_k I_\mathrm{max}$ @ 35 A (kAT) & $2.10$ & $4.48$ & $3.78$ & $9.24$ & $1.89$ \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item $^*$Wheeler thin-solenoid check. Adjacent mutual inductances: $M_{12}=2.33$, $M_{23}=3.67$, $M_{34}=3.70$, $M_{45}=1.83\mathrm{ mH}$ ($k_\mathrm{max} = k_{12} = 0.412$).
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures_paper1/fig01_coil_design.jpeg}
+\caption{Five-coil engineering architecture and 1 MW current utilization: (a) $r$--$z$ collector wall, coolant channel, coils C1--C5, and unswept flux surface $\psi _b$; (b) winding geometry summary; (c) $5 \times 5$ inductance and coupling coefficient matrix $k_{i j}$; (d) peak, DC bias, and AC RMS currents across Cases 1--6 relative to the 35 A hardware ceiling.}
+\label{fig-coils}
+\end{figure}
+
+
+
+\subsection{552-ring axisymmetric wall eddy-current circuit model}
+
+
+Because the $10\mathrm{ mm}$ OFHC copper cylinder carries dynamic azimuthal shielding currents, the collector wall is discretized into $N_r \times N_z = 4 \times 138 = 552$ axisymmetric conductive rings of resistance $R_i = 2 \pi r_i / (\sigma \Delta r \Delta z)$, ring-to-ring mutual inductance matrix $\mathbf{M}_{\mathrm{ww}}$ (averaged via $2 \times 2$ sub-filaments), and ring-to-coil mutual matrix $\mathbf{M}_{\mathrm{wc}}$. At angular harmonic $\omega = n \omega _0$, Faraday's law yields the complex wall current vector:
+\begin{equation}
+(\mathbf{R}_w + j \omega \mathbf{M}_{\mathrm{ww}}) \mathbf{I}_w (\omega ) = -j \omega \mathbf{M}_{\mathrm{wc}} (\mathbf{N} \circ \mathbf{I}_c) \Rightarrow \mathbf{I}_w (\omega ) = -j \omega (\mathbf{R}_w + j \omega \mathbf{M}_{\mathrm{ww}})^{-1} \mathbf{M}_{\mathrm{wc}} (\mathbf{N} \circ \mathbf{I}_c), \label{eq-eddy}
+\end{equation}
+yielding total wall-reflected impedance matrix $\mathbf{Z}_w (\omega ) = \omega ^2 \mathbf{M}_{\mathrm{wc}}^T (\mathbf{R}_w + j \omega \mathbf{M}_{\mathrm{ww}})^{-1} \mathbf{M}_{\mathrm{wc}}$ and total wall eddy power dissipation $P_\mathrm{ed} = (1/2) \sum _{n\ge 1} \sum _i R_i |I_{w,i}(n \omega _0)|^2$.
+
+Evaluating the copper conductivity at operating wall temperature $T_\mathrm{op} = 150 ^\circ \mathrm{C}$ via $\sigma (T) = \sigma _{20} / [1 + \alpha _\mathrm{Cu} (T - 20)] = 3.84 \times 10^7\mathrm{ S m}^{-1}$ produces a dominant modal time constant $\tau _1 = 35.4\mathrm{ ms}$. Comparing \eref{eq-eddy} against the exact analytical transfer function of an infinitely long hollow cylinder of inner/outer radii $(a, b) = (0.175, 0.185)\mathrm{ m}$ ($k_\mathrm{sh} = \sqrt{j \omega \mu _0 \sigma }$),
+\begin{equation}
+H_\mathrm{shell} (\omega ) = ( k_\mathrm{sh} a [ (K_1 (k_\mathrm{sh} a) + (k_\mathrm{sh} a / 2) K_0 (k_\mathrm{sh} a)) I_0 (k_\mathrm{sh} b) + (I_1 (k_\mathrm{sh} a) - (k_\mathrm{sh} a / 2) I_0 (k_\mathrm{sh} a)) K_0 (k_\mathrm{sh} b) ] )^{-1}, \label{eq-shell}
+\end{equation}
+confirms physical consistency: at $5\mathrm{ Hz}$, the infinite shell yields $|H| = 0.598$ and phase $-54.7 ^\circ$, whereas the finite-length 552-ring collector gives $|H| = 0.699$ and $-45.8 ^\circ$ at the mid-plane of C4 due to axial flux leakage at the finite cylinder ends (figure~\ref{fig-eddy-tf}). Crucially, wall heating shifts $\sigma (T)$ strongly: between $60 ^\circ \mathrm{C}$ and $264 ^\circ \mathrm{C}$, copper conductivity falls by $41\%$, elevating the 5 Hz ring transmission $|H|$ from $0.60$ to $0.78$ (figure~\ref{fig-eddy-loss}(f)). Applying a cold-wall conductivity model (which yielded an earlier baseline shell constant $\tau _s = 42.2\mathrm{ ms}$ \cite{ref8}) over-compensates high-frequency harmonics by $10$--$15\%$ and induces turnaround overshoot. Across $5\mathrm{ Hz}$ EC-FIDE operation (figure~\ref{fig-eddy-loss}(a)--(d)), total wall eddy dissipation remains only $13.1$--$64.8\mathrm{ W}$ (peak areal loss $\approx 140\mathrm{ W m}^{-2}$, $5 \times 10^{-5}$ of beam flux, $<5\mathrm{ mK}$ wall temperature rise), confirming that eddy currents impact thermal design almost exclusively through magnetic shielding ($1 / |H|$ current amplification above $5\mathrm{ Hz}$), while eddy Joule heating escalates quadratically to $877\mathrm{ W}$ at $20\mathrm{ Hz}$ and $19.2\mathrm{ kW}$ at $100\mathrm{ Hz}$ (dominated by the 264-turn C4 coil).
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures_paper1/fig02_eddy_transfer.jpeg}
+\caption{Axial magnetic-field frequency response ($0$--$100\mathrm{ Hz}$) at $r = 170\mathrm{ mm}$ computed from the 552-ring wall circuit model at $\sigma (150 ^\circ \mathrm{C})$: (a)--(c) normalized $|B_z|$ magnitude per kAT at $z = 200, 340, 500\mathrm{ mm}$; (d)--(f) corresponding phase lag relative to DC, illustrating the $3$--$7\mathrm{ Hz}$ operating window and Case 2 far-field phase crossover.}
+\label{fig-eddy-tf}
+\end{figure}
+
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures_paper1/fig03_eddy_loss.jpeg}
+\caption{Wall eddy-current Joule losses and coupled temperature-conductivity effects: (a) Case 1 $4 \times 138$ ring loss distribution; (b) areal eddy heat flux ($< 5\mathrm{ mK}$ temperature rise); (c) frequency scaling of wall eddy loss vs. coil copper loss; (d) single-coil 35 A excitation eddy map; (e) azimuthal induced $E_\varphi$ energy perturbation ($< 10^{-3}\mathrm{ eV}$); (f) conductivity temperature sensitivity of $|H(f)|$.}
+\label{fig-eddy-loss}
+\end{figure}
+
+
+
+\subsection{Coupled fields, 6-D spent-beam phase space, relativistic Boris orbits, and uniformity metrics}
+
+
+Combining background field \eref{eq-b0}, multi-harmonic coil vacuum Green functions $g_{z,k}, g_{r,k}$, and wall ring transfer coefficients $\iota _{i k}(n \omega _0)$ from \eref{eq-eddy} yields the full dynamic magnetic field and inductive azimuthal electric field:
+\begin{equation}
+B_z (r,z,t) = A e^{-k z} J_0 (k r) + \sum _k \mathrm{Re} \sum _{n=0}^{N_h} \tilde{c}_{k n} [ g_{z,k}(r,z) + \sum _i g_{z,i}^\mathrm{ring} (r,z) \iota _{i k}(n \omega _0) ] e^{j n \omega _0 t}, \label{eq-bz-tot}
+\end{equation}
+\begin{equation}
+B_r (r,z,t) = A e^{-k z} J_1 (k r) + \sum _k \mathrm{Re} \sum _{n=0}^{N_h} \tilde{c}_{k n} [ g_{r,k}(r,z) + \sum _i g_{r,i}^\mathrm{ring} (r,z) \iota _{i k}(n \omega _0) ] e^{j n \omega _0 t}, \label{eq-br-tot}
+\end{equation}
+\begin{equation}
+E_\varphi (r,z,t) = - \frac{\partial A_\varphi }{\partial t} = \mathrm{Re} \sum _{k,n} (-j n \omega _0) \tilde{c}_{k n} a_{\varphi ,k}(r,z; n \omega _0) e^{j n \omega _0 t}. \label{eq-ephi}
+\end{equation}
+Because $\omega _0 L / c \sim 10^{-7}$, longitudinal and radial electric fields arise quasi-statically from beam space charge satisfying the axisymmetric Poisson equation with grounded boundaries ($\varphi = 0$ on $r = R_w$, $z = L$, and entrance flange $r \ge 120\mathrm{ mm}$, Neumann $\partial _z \varphi = 0$ across the entrance aperture $r < 120\mathrm{ mm}$):
+\begin{equation}
+(1/r) \partial _r (r \partial _r \varphi ) + \partial _z^2 \varphi = - \rho (r,z,t) / \varepsilon _0, \quad E_r = -\partial _r \varphi , \quad E_z = -\partial _z \varphi . \label{eq-poisson}
+\end{equation}
+At each time snapshot, 800 trial macro-particles initialize the trajectory-deposited charge density $\rho$ to compute $(E_r, E_z)$ via one-step Picard coupling, followed by 3000 deterministic scrambled-Halton particles integrated across the full $(\mathbf{B}, E_r, E_z, E_\varphi )$ fields. Verification against 8-step under-relaxed Picard iteration ($\alpha _\mathrm{rel} = 0.5$, residual $<0.3\%$) demonstrates that while full self-consistency deepens the potential well from $-4.2$ to $-5.8\mathrm{ kV}$ at 1 MW (and $-8.3$ to $-16.3\mathrm{ kV}$ at 2 MW), mean axial landing shifts by only $0.6\mathrm{ mm}$ at 1 MW and $2.6\mathrm{ mm}$ at 2 MW---comparable to the $2\mathrm{ mm}$ deposition grid---while one-step fields give conservative upper-bound SE escape rates (Section 5.3).
+
+At the collector entrance ($z = 0$), particle coordinates $(x, y, z, \gamma \beta _x, \gamma \beta _y, \gamma \beta _z)$ are mapped from the $6.72\mathrm{ T}$ cavity ($R_b = 7.40\mathrm{ mm}$) by preserving magnetic flux $\pi R_b^2 B_\mathrm{cav} = \psi (r_\mathrm{gc}, 0)$ ($r_\mathrm{gc} \approx 88\mathrm{ mm}$) and the adiabatic magnetic moment invariant $p_\perp ^2 / B = \mathrm{const}$, yielding a median entrance Larmor radius $r_L = \gamma m_e v_\perp / (e B) = 2.1\mathrm{ mm}$ (unlike an unmapped baseline value of $11\mathrm{ mm}$ \cite{ref8}; full-orbit integration from $z=0$ makes landing insensitive to initial gyrophase). Equations of motion $d(\gamma m_e \mathbf{v})/(d t) = -e(\mathbf{E} + \mathbf{v} \times \mathbf{B})$ are integrated using the time-reversible relativistic Boris algorithm (40 steps per gyroperiod, $\Delta s \le 1\mathrm{ mm}$, conserving energy to $(|\Delta \gamma |) / \gamma < 10^{-12}$ in vacuum). Unlike guiding-center drift integration, whose smallness parameter $r_L |\nabla B| / B$ breaks down near downstream coil transitions, Boris full-orbit tracking resolves the exact $7$--$10\mathrm{ mm}$ median ($13$--$15\mathrm{ mm}$ 95th-percentile) downstream shift of wall touchdown.
+
+Deposited power on the unfolded wall $\Omega = [0, 2 \pi ) \times [0, L]$ is binned onto $2\mathrm{ mm} \times 7.5 ^\circ$ cells and convolved with a $1.5\mathrm{ mm}$ Gaussian kernel representing radial thermal smoothing across the $10\mathrm{ mm}$ copper thickness. Let $\bar{q}(\varphi , z) = T^{-1} \int _0^T q(\varphi , z, t) d t$. To evaluate sweeping strategies rigorously without cherry-picking metrics, we track nine complementary spatial indices:
+\begin{enumerate}
+  \item \emph{Peak 2-D time-averaged flux} $q_\mathrm{max} = \max _{\varphi ,z} \bar{q}(\varphi , z)$ (design goal $\le 450\mathrm{ W cm}^{-2}$);
+  \item \emph{Wetted region \& coverage} $\Omega _w = \{\bar{q} > 0.1 q_\mathrm{max}\}$, $C = |\Omega _w| / |\Omega |$, $A_\mathrm{land} = C A_\mathrm{wall}$;
+  \item \emph{Peak factor \& wetted coefficient of variation} $\mathrm{PF} = q_\mathrm{max} / \langle \bar{q} \rangle _{\Omega _w}$, $\mathrm{CV}_w = \sigma _{\Omega _w}(\bar{q}) / \langle \bar{q} \rangle _{\Omega _w}$;
+  \item \emph{Full-wall and wetted Gini coefficients} $G = 1 - 2 \int _0^1 L(x) d x$ ($G_w$ evaluated exclusively over $\Omega _w$ to decouple uniformity from dry area);
+  \item \emph{Entropic effective area ratio} $U_A = e^H \Delta A / A_\mathrm{wall}$ where $H = -\sum _i p_i \ln p_i$ ($p_i = \frac{\bar{q}_i \Delta A}{\sum \bar{q} \Delta A}$);
+  \item \emph{Reachable utilization efficiency} $\eta _u = q_\mathrm{ideal} / q_\mathrm{max}$ where $q_\mathrm{ideal} = P_\mathrm{dep} / [2 \pi R_w (z_\mathrm{reach,hi} - z_\mathrm{reach,lo})]$.
+\end{enumerate}
+
+These satisfy the identity $q_\mathrm{max} = \mathrm{PF} \cdot P_\mathrm{dep} / (C A_\mathrm{wall})$, proving mathematically that peak heat flux can only be lowered by widening wetted coverage $C$ (bounded by coil reach and $35\mathrm{ A}$) or reducing peaking factor $\mathrm{PF}$ (bounded by turnaround dwell dynamics and harmonic truncation).
+
+
+\subsection{Secondary-electron yield, CASINO copper scattering, and cascade model}
+
+
+When primary electrons hit the OFHC wall at kinetic energy $E$ and angle $\theta$ relative to the surface normal, true secondary emission ($<50\mathrm{ eV}$) follows the Furman--Pivi probabilistic copper parameterization \cite{ref17} for an engineering-clean conditioned surface:
+\begin{eqnarray}
+\delta _\mathrm{ts} (E, \theta ) &=& \hat{\delta }(\theta ) \frac{s x}{s - 1 + x^s}, \quad x = E / \hat{E}(\theta ), \nonumber \\
+&& \hat{\delta }(\theta ) = 1.885 [1 + 0.66 (1 - \cos ^{0.8} \theta )], \quad \hat{E}(\theta ) = 276.8 [1 + 0.7 (1 - \cos \theta )]\mathrm{ eV}, \label{eq-sey-ts}
+\end{eqnarray}
+with $s = 1.54$. Elastic and rediffused backscattering above $2\mathrm{ keV}$ uses Reuter's normal-incidence correlation $\eta _0 (Z=29) = -0.0254 + 0.016 Z - 1.86 \times 10^{-4} Z^2 + 8.3 \times 10^{-7} Z^3 = 0.302$ combined with the Arnal--Darlington angular law $\eta (\theta ) = 0.891 (\eta _0 / 0.891)^{\cos \theta }$, smoothly log-interpolated across $0.5$--$2\mathrm{ keV}$ to Furman--Pivi elastic/rediffused terms below $0.5\mathrm{ keV}$.
+
+To cross-check \eref{eq-sey-ts} against microscopic solid-state transport and determine sub-micron wall energy deposition profiles ($25\mathrm{ nm} \times 25\mathrm{ nm}$ grid), $N = 20000$ electrons per coil configuration (sampled by particle-number weight $w_k \propto P / E_k$ from full-orbit dynamic impacts) are simulated using a CASINO-style single-scattering Monte Carlo solver \cite{ref25,ref26} combining Joy's screened Rutherford cross-section,
+\begin{equation}
+\sigma _\mathrm{el} = 5.21 \times 10^{-21} (Z^2 / E^2) \frac{4 \pi }{\alpha _s (1 + \alpha _s)} ( \frac{E + 511}{E + 1024} )^2\mathrm{ cm}^2, \quad \alpha _s = (3.4 \times 10^{-3} Z^{0.67}) / E, \label{eq-ruth}
+\end{equation}
+with the Joy--Luo modified Bethe stopping power ($J = (9.76 Z + 58.5 Z^{-0.19}) \times 10^{-3} = 0.314\mathrm{ keV}$ for $Z=29$, $\rho = 8.96\mathrm{ g cm}^{-3}$, continuous slowing-down down to a $0.5\mathrm{ keV}$ cutoff):
+\begin{equation}
+\frac{d E}{d s} = 78500 \frac{\rho Z}{A_\mathrm{Cu} E} \ln ( (1.166 (E + 0.85 J)) / J ). \label{eq-joyluo}
+\end{equation}
+Inside the collector vacuum, every impacting primary emits two weighted macro-particles---true secondary (weight $\delta _\mathrm{ts}$, energy $\Gamma (2.5, 1.5\mathrm{ eV})$, cosine angular distribution) and backscattered (weight $\eta$, energy $E \cdot \mathrm{Beta}(8 m, 8(1-m))$ with $m = 0.60 + 0.25(1 - \cos \theta )$ and specular reflection probability $(1 - \cos \theta )/2$ at grazing angles)---which are tracked for up to $3\,\mu \mathrm{s}$ across $4$ generations (depositing generation 4 locally, with Russian roulette at $2\%$ weight threshold, deterministic seed $314159$). Particles crossing the entrance aperture ($z=0, r < 120\mathrm{ mm}$) are accelerated by the $+30\mathrm{ kV}$ body potential and tested against the magnetic-mirror trapping criterion $p_\perp ^2 B_\mathrm{cav} / B(0) \ge p^2$ ($B_\mathrm{cav} / B(0) \approx 140$). Those clearing the mirror constitute net backstreaming escape yield $Y_\mathrm{esc}$; those striking the wall again define first-generation self-absorption $R_1$ and total energy closure $E_\mathrm{closure} = \sum (E_\mathrm{wall} + E_\mathrm{end} + E_\mathrm{esc}) / E_\mathrm{prim}$.
+
+
+\section{EC-FIDE + Full-Orbit ILC Synthesis Formulation}
+
+
+
+\subsection{Three-layer EC-FIDE decomposition and LP lower bound}
+
+
+Optimizing five time-varying multi-harmonic coil currents directly via evolutionary algorithms (e.g., 10 harmonics $\times$ 5 coils $\times$ 2 quadratures + DC = $105$ continuous variables) is ill-conditioned and provides no optimality certificate. Instead, EC-FIDE decomposes the problem into five deterministic analytical and convex steps followed by closed-loop ILC:
+
+\begin{enumerate}
+  \item \emph{Minimum-copper-loss flux allocation.} For any candidate target touchdown coordinate $z_t$ on a $5\mathrm{ mm}$ axial grid, conservation of canonical angular flux dictates $\psi (R_w, z_t) = \psi _b = \pi R_b^2 B_\mathrm{cav} = 1.156\mathrm{ mWb}$, where $\psi = 2 \pi r A_\varphi$. Given active coil subset $\mathcal{S} \subseteq \{1, \dots , 5\}$, static ampere-turns $N_k I_k$ are allocated by minimizing total coil ohmic dissipation subject to box limits and a strict first-intersection condition preventing premature upstream grazing:
+
+\begin{equation}
+\min _{I_k} \sum _{k \in \mathcal{S}} (R_k / N_k^2) (N_k I_k)^2 \quad \mathrm{s.t.} \quad \psi _0 (R_w, z_t) + \sum _{k \in \mathcal{S}} a_k (z_t) N_k I_k = \psi _b, \quad |I_k| \le I_\mathrm{box}, \quad \psi (R_w, z) < \psi _b (z < z_t), \label{eq-minloss}
+\end{equation}
+  where $a_k (z) = 2 \pi R_w A_{\varphi ,k}(R_w, z)$ is the unit-ampere-turn coil flux. Columns where $>2\%$ of primary trajectories hit the endplate ($z = L$) are pruned, leaving the reachable axial span $[z_\mathrm{reach,lo}, z_\mathrm{reach,hi}]$.
+
+  \item \emph{Full-orbit footprint Green matrix \& two-stage minimax--TV LP.} At each surviving target $z_m$, relativistic Boris + space-charge tracking generates the exact axial footprint density kernel $K_{i m} = K(z_i; z_m)$. Letting $g_m \ge 0$ ($\sum _m g_m = 1$) denote the normalized residence fraction at target $z_m$, the time-averaged axial deposition is $q(z_i) = P_\mathrm{coll} \sum _m K_{i m} g_m$. Minimizing the peak flux is a globally optimal linear program:
+
+\begin{equation}
+\min _{g, t} t \quad \mathrm{s.t.} \quad \sum _m K_{i m} g_m \le t \,\forall i, \quad \sum _m g_m = 1, \quad |g_{m+1} - g_m| \le 3 / M, \quad g \ge 0. \label{eq-lp1}
+\end{equation}
+  On the baseline 1 MW Case 1 kernel, \eref{eq-lp1} establishes a \textbf{provable lower bound} $t^\textbf{ = 256.6\mathrm{ W cm}^{-2}$ for any purely axial sweeping schedule over that footprint basis. A second LP stage minimizes total variation $\sum _m |g_{m+1} - g_m|$ subject to $t \le 1.03 t^}$, smoothing sharp target-to-target oscillations without sacrificing peak performance. Optimal sweep windows $[z_\mathrm{lo}, z_\mathrm{hi}]$ are scanned over $10\mathrm{ mm}$ / $20\mathrm{ mm}$ grids subject to compensated $I_\mathrm{pk} \le 34.3\mathrm{ A}$.
+
+  \item \emph{Monotonic dwell inversion \& harmonic truncation.} Symmetric up-and-down sweeping across normalized period $\tau = t/T \in [0, 1)$ inverts the cumulative dwell distribution $G(z_m) = \sum _{j\le m} g_j$:
+
+\begin{equation}
+z_c (\tau ) = G^{-1}(2 \tau ) \quad (\tau < 1/2), \quad z_c (\tau ) = G^{-1}(2 - 2 \tau ) \quad (\tau \ge 1/2), \label{eq-dwell-inv}
+\end{equation}
+  yielding quasi-static target ampere-turns $N_k I_k (\tau ) = N_k I_k (z_c (\tau ))$ projected onto $N_h = 10$ Fourier harmonics with coefficients $c_{k n} = (2/T) \int _0^T N_k I_k (\tau ) e^{-j n \omega _0 t} d t$.
+
+  \item \emph{Tikhonov-regularized harmonic eddy pre-compensation.} For each harmonic $n \ge 1$, compensated complex coil currents $\tilde{\mathbf{c}}_n$ invert the 552-ring dynamic flux operator $\mathbf{\Psi }_\mathrm{dyn} (n \omega _0)$ across the active window $[z_\mathrm{lo} - 30\mathrm{ mm}, z_\mathrm{hi} + 30\mathrm{ mm}]$ at $r = R_w - 5\mathrm{ mm}$ with copper-loss weighting $\mathbf{W}$ and scalar damping $\lambda _s = 10^{-3}$:
+\end{enumerate}
+
+\begin{equation}
+\tilde{\mathbf{c}}_n = \arg\min _{\tilde{\mathbf{c}}_n} \| \mathbf{\Psi }_\mathrm{dyn} (n \omega _0) \tilde{\mathbf{c}}_n - \mathbf{\Psi }_\mathrm{vac} \mathbf{c}_n \| _2^2 + \lambda _s^2 \| \mathbf{W}^{1/2} \tilde{\mathbf{c}}_n \| _2^2. \label{eq-tikhonov}
+\end{equation}
+
+
+\subsection{Closed-loop full-orbit Iterative Learning Control (ILC)}
+
+
+While linear eddy compensation \eref{eq-tikhonov} matches the wall magnetic flux spectrum, the nonlinear mapping $z_l (\psi )$ exhibits elevated spatial sensitivity $|\frac{d z_l}{d \psi }|$ near the downstream end where $B_0 (z)$ is weak, and $N_h = 10$ truncation introduces residual Gibbs rounding at sweep turnarounds. To suppress both errors simultaneously, we introduce full-orbit ILC Equation~\eref{eq-ilc}: at iteration $m$, dynamic Boris + space-charge simulation evaluates the actual mean beam landing trajectory $z_\mathrm{dyn}^{(m)} (t)$ over one full period, compares it against the quasi-static LP dwell trajectory $z_\mathrm{des} (t) = z_c (t/T)$, and updates the spatial command before re-evaluating \eref{eq-minloss} and \eref{eq-tikhonov}:
+\begin{equation}
+z_\mathrm{cmd}^{(m+1)}(t) = z_\mathrm{cmd}^{(m)}(t) + \gamma (z_\mathrm{des} (t) - z_\mathrm{dyn}^{(m)} (t)), \quad \gamma = 0.5, \label{eq-ilc}
+\end{equation}
+selecting the iteration minimizing RMS trajectory tracking error subject to $I_\mathrm{pk} \le 35\mathrm{ A}$. Final coil currents and terminal voltages follow directly from harmonic synthesis:
+\begin{equation}
+I_k (t) = (1 / N_k) \mathrm{Re} \sum _{n=0}^{10} \tilde{c}_{k n} e^{j n \omega _0 t}, \quad V_k (t) = \mathrm{Re} \sum _{n=0}^{10} [ R_k I_{k n} + j n \omega _0 \sum _j L_{k j} I_{j n} + \sum _j Z_{w,k j}(n \omega _0) I_{j n} ] e^{j n \omega _0 t}. \label{eq-volt}
+\end{equation}
+
+Table~\ref{tbl-elec} and figure~\ref{fig-waveforms} summarize the synthesized electrical waveforms and terminal voltage decomposition across Cases 1--6 at 1 MW. All coils exhibit bipolar AC + DC biased waveforms: upstream coils (C1--C3) carry negative DC offsets to depress entrance $B_z$ and push beam landing toward $z \approx 110$--$180\mathrm{ mm}$, while downstream coils (C4--C5) carry positive DC biases to pull the beam toward $580\mathrm{ mm}$. Pre-compensated peak currents tighten toward $I_\mathrm{pk} = 34.4\mathrm{ A}$ (Case 1 C5), staying strictly below the $35\mathrm{ A}$ hardware cap. Mutual-inductive coupling contributes substantial terminal voltage ($13.4, 16.6, 2.4\mathrm{ V}$ in Case 1 C2/C4/C5, reaching $82\%$ of C4's self-inductive voltage), and wall eddy reflection adds $4.9$--$30.7\mathrm{ V}$. Notably, Cases 3 and 5 push C4 peak terminal voltages to $67.0\mathrm{ V}$ and $68.5\mathrm{ V}$, exceeding a conventional $\pm 60\mathrm{ V}$ supply by $12$--$14\%$ because C4 must pull the beam downstream alone without C5; increasing turn count worsens inductive voltage ($V_L \propto N$), so a $\pm 75\mathrm{ V}$ driver rating (or wider wire cross-section) is required for C4 in C5-absent fault modes.
+
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Final ILC electrical characteristics across coil configurations Cases 1--6 at $1\mathrm{ MW}$ RF output. Bold voltages denote exceedance above a $\pm 60\mathrm{ V}$ baseline supply ($\pm 75\mathrm{ V}$ recommended for C4).}
+\label{tbl-elec}
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+Coil case (freq.) & Peak $I_\mathrm{pk}$ C1--C5 (A) & DC bias $I_\mathrm{DC}$ (A) & RMS $I_\mathrm{rms}$ (A) & Peak $V_\mathrm{pk}$ (V) / $P_\mathrm{Cu}$, $P_\mathrm{ed}$ (W) \\ \midrule
+Case 1: C1--C5 (5 Hz) & 10.7 / 27.4 / 27.0 / 15.7 / 34.4 & $-$0.6 / $-$1.4 / $-$2.1 / +2.8 / +2.7 & 5.0 / 7.1 / 9.4 / 8.2 / 9.9 & 6.8 / 36.1 / 27.1 / 32.8 / 14.6 ; 274, 55.4 \\
+Case 2: C1--C3 (2 Hz) & 19.0 / 24.8 / 26.9 / -- / -- & $-$3.0 / $-$5.9 / $-$6.4 / -- / -- & 9.1 / 10.0 / 12.2 / -- / -- & 8.8 / 23.5 / 23.9 / -- / -- ; 231, 13.1 \\
+Case 3: C2--C4 (5 Hz) & -- / 20.5 / 28.6 / 29.6 / -- & -- / $-$0.8 / $-$1.4 / +3.7 / -- & -- / 5.6 / 9.1 / 10.2 / -- & -- / 28.1 / 29.5 / \textbf{67.0} / -- ; 271, 53.8 \\
+Case 4: C3--C5 (5 Hz) & -- / -- / 20.6 / 15.8 / 30.5 & -- / -- / $-$0.1 / +4.0 / +3.6 & -- / -- / 6.3 / 8.3 / 9.7 & -- / -- / 20.6 / 33.6 / 12.8 ; 185, 26.6 \\
+Case 5: C1--C4 (5 Hz) & 10.1 / 27.8 / 27.3 / 30.0 / -- & $-$0.6 / $-$1.3 / $-$1.9 / +3.4 / -- & 4.5 / 7.2 / 9.6 / 10.3 / -- & 6.8 / 36.8 / 27.6 / \textbf{68.5} / -- ; 306, 64.8 \\
+Case 6: C2--C5 (5 Hz) & -- / 21.3 / 28.5 / 15.3 / 34.4 & -- / $-$0.8 / $-$1.5 / +3.2 / +2.9 & -- / 5.6 / 8.9 / 8.2 / 9.9 & -- / 29.4 / 29.6 / 31.8 / 14.6 ; 241, 45.4 \\
+\bottomrule
+\end{tabular}
+\end{threeparttable}
+\end{table}
+
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures_paper1/fig04_ecfide_waveforms.jpeg}
+\caption{Synthesized EC-FIDE coil drive waveforms and terminal voltage decomposition: (a)--(f) two-period currents $I_k (t)$ comparing eddy-compensated drives (solid) with uncompensated quasi-static targets (dashed) for Cases 1--6; (g)--(i) resistive, self-inductive, mutual-inductive, and eddy-wall-reflected terminal voltage components for Case 1 coils C2, C4, and C5.}
+\label{fig-waveforms}
+\end{figure}
+
+
+
+\section{Electromagnetic Sweeping Performance, Waveform Benchmarking, and Multi-Case Feasibility}
+
+
+
+\subsection{Fair 11-waveform benchmark and component ablation}
+
+
+To avoid biased comparisons against unoptimized analytical profiles, EC-FIDE was benchmarked against ten competing waveforms evaluated under identical physical constraints ($1\mathrm{ MW}$ collector load, $5\mathrm{ Hz}$ frequency, $I_\mathrm{pk} \le 35\mathrm{ A}$, 552-ring wall eddy attenuation, and independent optimal sweep-window selection per waveform \cite{ref8}): sinusoidal (SIN), triangular (TRI), sawtooth (SAW), trapezoidal (TRAP), multi-frequency composite (MFS), pseudo-step square (PSS), linear frequency modulation (LFM), amplitude-modulated sine (AMS), eddy-compensated triangular (ECT), and uncompensated dwell-equalized (DEW).
+
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Fair 11-waveform benchmark at $1\mathrm{ MW}$ and $5\mathrm{ Hz}$ ($I_\mathrm{pk} \le 35\mathrm{ A}$, independently optimized windows, baseline 552-ring eddy wall \cite{ref8}). Across the ten non-EC-FIDE waveforms, peak wall temperature ranges $T_{s,\mathrm{max}} = 408$--$538 ^\circ \mathrm{C}$ and cycle swing $\Delta T_\mathrm{pp} = 147$--$288\mathrm{ K}$ versus $264 ^\circ \mathrm{C}$ and $122\mathrm{ K}$ for EC-FIDE ($h = 5 \times 10^4\mathrm{ W m}^{-2}\mathrm{ K}^{-1}$).}
+\label{tbl-11wf}
+\footnotesize
+\begin{tabular}{lp{1.6cm}p{1.6cm}p{1.6cm}p{1.6cm}p{1.6cm}p{1.6cm}}
+\toprule
+Waveform & Optimal window (mm) & $q_\mathrm{max}$ ($\mathrm{W cm}^{-2}$) & Wetted CV & Coverage $C$ (\%) & Peak factor PF & Assessment \\ \midrule
+SIN & $220$--$540$ & $806$ & $0.568$ & $47$ & $2.90$ & Fails ($1.79 \times$ target) \\
+TRI & $220$--$540$ & $734$ & $0.559$ & $45$ & $2.56$ & Fails ($1.63 \times$ target) \\
+SAW & $220$--$540$ & $804$ & $0.495$ & $44$ & $2.76$ & Fails ($1.79 \times$ target) \\
+TRAP & $220$--$540$ & $808$ & $0.581$ & $46$ & $2.91$ & Fails ($1.80 \times$ target) \\
+MFS & $200$--$560$ & $592$ & $0.584$ & $52$ & $2.42$ & Fails ($1.32 \times$ target) \\
+PSS & $200$--$560$ & $815$ & $0.630$ & $54$ & $3.43$ & Fails ($1.81 \times$ target) \\
+LFM & $200$--$560$ & $632$ & $0.562$ & $53$ & $2.63$ & Fails ($1.40 \times$ target) \\
+AMS & $200$--$560$ & $566$ & $0.598$ & $54$ & $2.42$ & Best standard; fails \\
+ECT & $140$--$600$ & $519$ & $0.519$ & $62$ & $2.54$ & Eddy comp. only; fails \\
+DEW & $220$--$540$ & $514$ & $0.273$ & $45$ & $1.78$ & Dwell LP only; fails \\
+\textbf{EC-FIDE} & \textbf{$160$--$580$} & \textbf{$285$--$288^}$* & \textbf{$0.211$} & \textbf{$64$} & \textbf{$1.43$} & \textbf{Passes ($\le 450\mathrm{ W cm}^{-2}$)} \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item $^*$EC-FIDE gives $285.0\mathrm{ W cm}^{-2}$ on the 11-waveform comparison grid and $287.6\mathrm{ W cm}^{-2}$ on the $N_h = 10$ ablation benchmark; extended-window SIN ($160$--$580\mathrm{ mm}$) achieves $576\mathrm{ W cm}^{-2}$ ($33.6\mathrm{ A}$) and extended-window TRI achieves $528\mathrm{ W cm}^{-2}$ ($32.1\mathrm{ A}$), confirming neither passes even with wider coils.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+
+As summarized in table~\ref{tbl-11wf} and figure~\ref{fig-11wf}, EC-FIDE is the \textbf{sole waveform satisfying both the $450\mathrm{ W cm}^{-2}$ engineering target and the $500\mathrm{ W cm}^{-2}$ OFHC limit}, reducing $q_\mathrm{max}$ by $45\%$ relative to ECT ($519\mathrm{ W cm}^{-2}$), $44\%$ relative to DEW ($514\mathrm{ W cm}^{-2}$), $50\%$ relative to AMS ($566\mathrm{ W cm}^{-2}$), and $65\%$ relative to SIN ($806\mathrm{ W cm}^{-2}$). Critically, figure~\ref{fig-11wf}(b) reveals why both partial improvements fail: ECT widens coverage to $C = 62\%$ ($140$--$600\mathrm{ mm}$) via eddy pre-compensation, yet leaves high turnaround dwell peaking ($\mathrm{CV} = 0.519$, $\mathrm{PF} = 2.54$), whereas DEW flattens the plateau ($\mathrm{CV} = 0.273$, $\mathrm{PF} = 1.78$) yet suffers severe eddy shrinkage back to $C = 45\%$ ($220$--$540\mathrm{ mm}$). Only their joint coupling occupies the ideal bottom-right high-coverage/low-CV corner ($C = 64\%$, $\mathrm{CV} = 0.211$). Even when SIN and TRI sweep windows are widened to match $160$--$580\mathrm{ mm}$ ($I_\mathrm{pk} = 33.6$ and $32.1\mathrm{ A}$), their peaks only drop to $576$ and $528\mathrm{ W cm}^{-2}$, still failing the $500\mathrm{ W cm}^{-2}$ limit.
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures_paper1/fig07_11waveforms_ablation.png}
+\caption{Eleven-waveform benchmark and component ablation at $1\mathrm{ MW}$, $5\mathrm{ Hz}$: (a) time-averaged 2-D peak heat flux $q_\mathrm{max}$ relative to the $450\mathrm{ W cm}^{-2}$ design target, $500\mathrm{ W cm}^{-2}$ material ceiling, and $256.6\mathrm{ W cm}^{-2}$ LP lower bound; (b) wetted coefficient of variation vs. collector coverage $C$; (c) quantitative ablation from LP lower bound ($1.00 \times$) through quasi-static ($1.02 \times$) and full 6-step EC-FIDE ($1.12 \times$) to uncompensated DEW ($1.99 \times$) and un-equalized ECT ($2.02 \times$).}
+\label{fig-11wf}
+\end{figure}
+
+
+Systematic component ablation (table~\ref{tbl-ablation} and figure~\ref{fig-11wf}(c)) quantifies the exact penalty of each approximation: relative to the provable LP lower bound ($256.6\mathrm{ W cm}^{-2}$), imposing finite 10-harmonic truncation in the quasi-static limit ($f \rightarrow 0$) adds only $+2.1\%$ ($261.9\mathrm{ W cm}^{-2}$), and operating dynamically at $5\mathrm{ Hz}$ through the $10\mathrm{ mm}$ eddy wall adds another $+9.8\%$ ($287.6\mathrm{ W cm}^{-2}$). Negative-result diagnostics prove equally instructive: dropping the harmonic cutoff to $N_h = 5$ leaves turnaround dwell uncompensated ($381\mathrm{ W cm}^{-2}$), whereas pushing to $N_h = 25$ excites high-frequency inversion noise ($2810\mathrm{ A}$, numerical blow-up). Similarly, substituting a static-dwell ILC loop ($100\%$ overshoot at $N_h=10$) or wrong-sign derivative feedback ($\kappa _d < 0$) fails to converge, confirming the necessity of $N_h = 10$, $\lambda _s = 10^{-3}$, and under-relaxed full-orbit ILC ($\gamma = 0.5$).
+
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Quantitative ablation of EC-FIDE synthesis modules and negative failure modes (Case 1, $1\mathrm{ MW}$).}
+\label{tbl-ablation}
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+Variant / ablation case & $q_\mathrm{max}$ ($\mathrm{W cm}^{-2}$) & Ratio to LP & Peak $I_\mathrm{pk}$ (A) & Physical mechanism \\ \midrule
+LP lower bound $t^*$ (theoretical) & $256.6$ & $1.00 \times$ & --- & Exact convex dwell limit on $K$ \\
+Quasi-static limit ($f \rightarrow 0, N_h=10$) & $261.9$ & $1.02 \times$ & $21.5$ & Pure Gibbs rounding penalty \\
+\textbf{Full EC-FIDE ($5\mathrm{ Hz}, N_h=10$)} & \textbf{$287.6$} & \textbf{$1.12 \times$} & \textbf{$26.5$} & \textbf{Converged optimum} \\
+Remove eddy compensation (DEW) & $510.6$ & $1.99 \times$ & $21.5$ & Stroke shrinkage by eddy shielding \\
+Remove dwell LP (ECT) & $519.0$ & $2.02 \times$ & $26.5$ & Turnaround velocity singularities \\
+Reduced harmonics ($N_h = 5$) & $381.0$ & $1.48 \times$ & $24.8$ & Insufficient turnaround bandwidth \\
+Over-resolved ($N_h = 25$) & Diverges & --- & $2810$ & High-frequency Tikhonov instability \\
+\bottomrule
+\end{tabular}
+\end{threeparttable}
+\end{table}
+
+
+
+\subsection{Multi-case field topology, CST verification, and uniformity hierarchy}
+
+
+To evaluate fault-tolerant operation when specific coils are deactivated, seven cases are analyzed: \texttt{Case 0} (unswept), \texttt{Case 1} (all C1--C5), \texttt{Case 2} (C1--C3 only, $2\mathrm{ Hz}$), \texttt{Case 3} (C2--C4), \texttt{Case 4} (C3--C5), \texttt{Case 5} (C1--C4), and \texttt{Case 6} (C2--C5). Figure~\ref{fig-bz} shows the dynamic $B_z (r,z)$ contours and $\psi _b = 1.156\mathrm{ mWb}$ boundary at the instant of peak total ampere-turns. Pushing configurations (Case 1, 2, 6 at upstream turnaround) depress entrance $B_z$ via negative C1--C3 currents, expanding $\psi _b$ onto the wall at $z = 120$--$200\mathrm{ mm}$, whereas pulling configurations (Case 3, 4, 5 at downstream turnaround) energize C4 positively ($+4.2$ to $+7.9\mathrm{ kAT}$) to carry the beam to $z = 520$--$550\mathrm{ mm}$. Independent full-tube 3-D particle tracking in CST Particle Studio from the MIG cathode through the cavity and depressed collector (figure~\ref{fig-cst}) provides external corroboration of the axial beam envelopes across all six active coil configurations: Cases 1, 3, 5, and 6 cleanly span nearly the entire collector cylinder toward the downstream endplate, Case 4 shifts downstream without C1--C2 push, and Case 2 terminates abruptly near the collector mid-plane ($z \approx 0.40\mathrm{ m}$) because C4--C5 are absent.
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures_paper1/fig05_bz_contours.jpeg}
+\caption{Instantaneous total axial magnetic field $B_z (r,z)$ contours (including $B_0$, active coils, and 552-ring eddy reaction) at peak $\sum |N_k I_k|$: (a) unswept Case 0 landing near $z \approx 333\mathrm{ mm}$; (b)--(g) Cases 1--6 illustrating upstream pushing (Cases 1, 2, 6) vs. downstream pulling (Cases 3, 4, 5) along the red flux surface $\psi _b = 1.156\mathrm{ mWb}$.}
+\label{fig-bz}
+\end{figure}
+
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures_paper1/fig06_cst_trajectories.png}
+\caption{Independent 3-D CST Particle Studio full-tube trajectory verification (left to right: MIG $\rightarrow$ interaction cavity $\rightarrow$ grounded collector) across coil configurations Cases 1--6, confirming full-span sweeping in Cases 1, 3, 5, and 6, downstream shift in Case 4, and upstream confinement in Case 2.}
+\label{fig-cst}
+\end{figure}
+
+
+Incorporating full-orbit ILC Equation~\eref{eq-ilc} and $2\mathrm{ Hz}$ eddy-relief sweeping unlocks a crucial improvement over uncompensated open-loop EC-FIDE (table~\ref{tbl-cases} and figure~\ref{fig-axial}): while Cases 1, 3, 4, 5, and 6 all achieve $q_\mathrm{max} = 286.5$--$318.3\mathrm{ W cm}^{-2}$ at $5\mathrm{ Hz}$ ($14$--$16\%$ lower azimuthally averaged peaks $249.4$--$277.1\mathrm{ W cm}^{-2}$ due to gun factor $\kappa _\varphi = 1.149$), \textbf{Case 2 (C1--C3) is rescued from $1029\mathrm{ W cm}^{-2}$ down to $438.9\mathrm{ W cm}^{-2}$} ($382.1\mathrm{ W cm}^{-2}$ azimuthally averaged), transforming an unusable fault state into a viable $1\mathrm{ MW}$ regime albeit with only a $2.5\%$ margin below $450\mathrm{ W cm}^{-2}$. Across all six dynamic cases, figure~\ref{fig-axial} demonstrates the characteristic flat plateau bounded by turnaround spikes ($z \approx 175$ and $580\mathrm{ mm}$) arising from $N_h = 10$ harmonic rounding. Uniformity decomposition confirms that wetted-zone homogeneity is remarkably invariant across Cases 1--6 ($\mathrm{CV}_w = 0.181$--$0.225$, $G_w = 0.090$--$0.109$, $\mathrm{PF} = 1.366$--$1.485$), proving that differences in $q_\mathrm{max}$ stem primarily from wetted coverage $C$ ($0.665$ in Case 1 vs. $0.415$ in Case 2). Notice also that full-wall Gini ($G = 0.397$--$0.628$) is inflated by dry end regions and should never be used alone as a plateau uniformity metric.
+
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Dynamic full-orbit deposition span, coverage, time-averaged 2-D peak heat flux, and uniformity indices at $1\mathrm{ MW}$ (ILC-refined vs. uncompensated and open-loop baseline \cite{ref8}).}
+\label{tbl-cases}
+\footnotesize
+\begin{tabular}{lp{1.6cm}p{1.6cm}p{1.6cm}p{1.6cm}p{1.6cm}p{1.6cm}p{1.6cm}p{1.6cm}}
+\toprule
+Case & $f$ (Hz) & Wetted $z$ (mm) & 5/50/95\% $z$ (mm) & $C$ (\%) & $q_\mathrm{max}$ 2-D ($\mathrm{W cm}^{-2}$) & Uncomp. $q_\mathrm{max}$ & Baseline $q_\mathrm{max}$ \cite{ref8} & PF / $\mathrm{CV}_w$ / $G_w$ \\ \midrule
+Case 0 & 0 & $315$--$360$ & 319 / 337 / 356 & $5.9^*$ & \textbf{$3196$} & --- & $2780$--$2812$ & --- \\
+Case 1 & 5 & $157$--$615$ & 180 / 377 / 573 & $66.5$ & $293.2$ & $518$ & $293$ & 1.485 / 0.210 / 0.098 \\
+Case 2 & 2 & $113$--$399$ & 131 / 252 / 376 & $41.5$ & $438.9$ & $577$ & $1029$ & 1.388 / 0.219 / 0.109 \\
+Case 3 & 5 & $179$--$607$ & 201 / 389 / 579 & $62.3$ & $308.8$ & $494$ & $294$ & 1.464 / 0.184 / 0.092 \\
+Case 4 & 5 & $229$--$619$ & 253 / 416 / 581 & $56.2$ & $318.3$ & $601$ & $351$ & 1.366 / 0.225 / 0.106 \\
+Case 5 & 5 & $157$--$607$ & 181 / 378 / 579 & $65.5$ & $286.5$ & $507$ & $297$ & 1.426 / 0.181 / 0.090 \\
+Case 6 & 5 & $177$--$617$ & 201 / 389 / 575 & $63.4$ & $301.7$ & $496$ & $286$ & 1.458 / 0.215 / 0.102 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item $^*$Approximate wetted fraction for unswept Case 0. Reachable spans $[z_\mathrm{reach,lo}, z_\mathrm{reach,hi}]$ and utilization efficiencies $\eta _u$: Case 1 $[84, 639]\mathrm{ mm}$ ($0.559$), Case 2 $[101, 425]\mathrm{ mm}$ ($0.639$), Case 3 $[104, 636]\mathrm{ mm}$ ($0.554$), Case 4 $[169, 639]\mathrm{ mm}$ ($0.608$), Case 5 $[89, 636]\mathrm{ mm}$ ($0.581$), Case 6 $[104, 639]\mathrm{ mm}$ ($0.564$).
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures_paper1/fig08_axial_profiles.jpeg}
+\caption{Dynamic full-orbit axial power-density profiles at $1\mathrm{ MW}$ (bars: $10\mathrm{ mm}$ azimuthally averaged bins; orange step: hottest azimuthal slice $\varphi \approx 40 ^\circ$) relative to $450\mathrm{ W cm}^{-2}$ design and $500\mathrm{ W cm}^{-2}$ material thresholds, illustrating flat LP plateaus and harmonic-rounded turnaround peaks.}
+\label{fig-axial}
+\end{figure}
+
+
+
+\subsection{Power scaling envelopes ($0.25$--$2.0\mathrm{ MW}$), capacity ceiling, and model reconciliation}
+
+
+To define multi-power operating curves without excessive ohmic heating at low power, a per-power synthesis law selects the minimum-copper-loss sweep window satisfying dynamic $q_\mathrm{max} \le 450\mathrm{ W cm}^{-2}$ across $P_\mathrm{out} = 0.25$--$2.00\mathrm{ MW}$, reverting to the widest $1\mathrm{ MW}$ span once $q_\mathrm{max}$ hits the reachable ceiling (table~\ref{tbl-power} and figure~\ref{fig-power}). Below $1.25\mathrm{ MW}$, Case 1 only requires $I_\mathrm{pk} \le 22.9\mathrm{ A}$, tightening to $34.4\mathrm{ A}$ at $1.50\mathrm{ MW}$ ($435\mathrm{ W cm}^{-2}$). Notice an apparent non-monotonic C1 jump in Case 2 at $0.75\mathrm{ MW}$ ($31.2\mathrm{ A}$ vs. $26.9\mathrm{ A}$ at $1\mathrm{ MW}$): this is not physical non-monotonicity, but rather discrete grid selection of a lower-ohmic-loss window ($170$--$380\mathrm{ mm}$) shifting current from C2/C3 onto shorter C1.
+
+Crossing the $450\mathrm{ W cm}^{-2}$ envelope establishes the \textbf{fundamental pure-axial sweeping power ceiling} of this $0.69\mathrm{ m}$ geometry: $P_\mathrm{max} (450) = 1.56, 1.02, 1.45, 1.39, 1.57, 1.50\mathrm{ MW}$ for Cases 1--6 (consistent with $1.56, 0.39, 1.50, 1.04, 1.49, 1.53\mathrm{ MW}$ in the earlier non-ILC baseline \cite{ref8}, representing a $2.6 \times$ gain for Case 2 and $+33\%$ for Case 4). Above $1.75\mathrm{ MW}$, even full-span sweeping saturated near $q_\mathrm{max} / P \approx 283\mathrm{ W cm}^{-2}\mathrm{ MW}^{-1}$ exceeds $500\mathrm{ W cm}^{-2}$, proving mathematically that $1.75$--$2.0\mathrm{ MW}$ CW operation cannot be met by axial sweeping alone and demands collector elongation or azimuthal/transverse dispersion. Differences between the updated ILC solver and the earlier baseline model (table~\ref{tbl-reconcile}) arise strictly from verified methodological upgrades: exact $150 ^\circ \mathrm{C}$ conductivity ($\tau _1 = 35.4$ vs. $42.2\mathrm{ ms}$), adiabatic $2.1\mathrm{ mm}$ Larmor mapping, $2\mathrm{ Hz}$ + ILC Case 2 rescue, and per-case dynamic validation.
+
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Per-power minimum-copper-loss synthesis across $0.25$--$1.75\mathrm{ MW}$ ($q_\mathrm{max}$ in $\mathrm{W cm}^{-2}$ and peak coil current $I_\mathrm{pk}$). Bold values exceed $450\mathrm{ W cm}^{-2}$; rightmost column shows $P_\mathrm{max} (450)$ from per-power interpolation vs. fixed 1 MW linear extrapolation (at $2.00\mathrm{ MW}$, peaks reach $575, 875, 614, 640, 569, 599\mathrm{ W cm}^{-2}$).}
+\label{tbl-power}
+\footnotesize
+\begin{tabular}{lp{1.6cm}p{1.6cm}p{1.6cm}p{1.6cm}p{1.6cm}p{1.6cm}p{1.6cm}p{1.6cm}}
+\toprule
+Case & 0.25 MW & 0.50 MW & 0.75 MW & 1.00 MW & 1.25 MW & 1.50 MW & 1.75 MW & $P_\mathrm{max}@450$ (MW) \\ \midrule
+Case 1 & 217 (6.5 A) & 431 (6.6 A) & 434 (8.5 A) & 402 (12.8 A) & 418 (22.9 A) & 435 (34.4 A) & \textbf{504} (34.4 A) & 1.56 / 1.56 \\
+Case 2 & 280 (10.2 A) & 377 (14.9 A) & 377 (31.2 A) & 442 (26.9 A) & \textbf{555} (26.9 A) & \textbf{667} (26.9 A) & \textbf{769} (26.9 A) & 1.02 / 1.02 \\
+Case 3 & 218 (6.8 A) & 376 (7.2 A) & 388 (10.6 A) & 404 (13.1 A) & 408 (21.8 A) & \textbf{459} (29.6 A) & \textbf{533} (29.6 A) & 1.45 / 1.47 \\
+Case 4 & 281 (6.9 A) & 427 (7.9 A) & 392 (9.7 A) & 405 (12.5 A) & 410 (30.9 A) & \textbf{482} (30.5 A) & \textbf{560} (30.5 A) & 1.39 / 1.41 \\
+Case 5 & 215 (6.6 A) & 430 (6.6 A) & 438 (8.7 A) & 434 (12.1 A) & 422 (17.4 A) & 432 (30.0 A) & \textbf{499} (30.0 A) & 1.57 / 1.57 \\
+Case 6 & 217 (6.4 A) & 423 (7.8 A) & 398 (9.6 A) & 403 (13.1 A) & 414 (22.3 A) & 449 (34.4 A) & \textbf{526} (34.4 A) & 1.50 / 1.50 \\
+\bottomrule
+\end{tabular}
+\end{threeparttable}
+\end{table}
+
+
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Transparent reconciliation between the updated EC-FIDE+ILC physics model and the earlier baseline reference \cite{ref8}.}
+\label{tbl-reconcile}
+\footnotesize
+\begin{tabular}{lccc}
+\toprule
+Quantity & Updated ILC framework & Baseline study \cite{ref8} & Physical source of difference \\ \midrule
+Unswept Case 0 $q_\mathrm{max}$ ($\mathrm{W cm}^{-2}$) & $3196$ & $2780$--$2812$ & Lower $r_L = 2.1$ vs. $11\mathrm{ mm}$ adiabatic mapping \\
+Eddy time constant $\tau _1$ (ms) & $35.4$ ($150 ^\circ \mathrm{C}$) & $42.2$ & Elevated-temperature $\sigma (T)$ conductivity \\
+Case 1 coil currents C1--C5 (A) & 10.7 / 27.4 / 27.0 / 15.7 / 34.4 & 16.9 / 25.8 / 26.5 / 15.1 / 15.8 & 3-turn vs. 4-turn/ILC push to $580\mathrm{ mm}$ \\
+Case 2 $q_\mathrm{max}$ / $P_\mathrm{max}$ & $439\mathrm{ W cm}^{-2}$ / $1.02\mathrm{ MW}$ & $1029\mathrm{ W cm}^{-2}$ / $0.39\mathrm{ MW}$ & 2 Hz sweeping + closed-loop ILC rescue \\
+Net SE escape $Y_\mathrm{esc}$ ($\times 10^{-3}$) & $1.8$--$2.6$ & $0.6$--$0.9$ & Entrance-aperture mirror model + Poisson \\
+\bottomrule
+\end{tabular}
+\end{threeparttable}
+\end{table}
+
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures_paper1/fig09_power_current_bounds.jpeg}
+\caption{Coil peak current requirements vs. RF output power ($0.25$--$2.0\mathrm{ MW}$) under per-power minimum-copper-loss synthesis: solid markers satisfy $q_\mathrm{max} \le 450\mathrm{ W cm}^{-2}$, open markers exceed $450\mathrm{ W cm}^{-2}$ inside shaded infeasibility zones, and stars denote minimum-peak $1\mathrm{ MW}$ designs.}
+\label{fig-power}
+\end{figure}
+
+
+
+\subsection{Parametric OAT sensitivity and joint Monte Carlo robustness}
+
+
+Engineering reliability requires surviving manufacturing tolerances, power-supply gain drift, and wall-temperature excursions. One-at-a-time (OAT) perturbations across eight physical and control uncertainties (figure~\ref{fig-oatmc}(a)--(b)) show that \textbf{wall temperature $T_w \in [80, 220] ^\circ \mathrm{C}$} dominates EC-FIDE sensitivity ($280$ to $318.5\mathrm{ W cm}^{-2}$ relative to $289\mathrm{ W cm}^{-2}$ nominal) because $\sigma (T)$ alters the effective eddy-wall attenuation relative to the $150 ^\circ \mathrm{C}$ calibration, whereas $\pm 3\%$ superconducting $B_0$ amplitude shifts add $\pm 6\mathrm{ W cm}^{-2}$ and beam flux $\psi _b$, energy offset $\pm 4\mathrm{ keV}$, driver delay $0$--$2\mathrm{ ms}$, pitch $s^2$, and channel gain error $\pm 3\%$ each cause $< 4\mathrm{ W cm}^{-2}$ excursion. By contrast, uncompensated TRI sweeping (figure~\ref{fig-oatmc}(b)) swings over $714$--$780\mathrm{ W cm}^{-2}$ across multiple coupled parameters. Under $n = 24$ joint Monte Carlo draws combining all eight uncertainty sources simultaneously (table~\ref{tbl-robust} and figure~\ref{fig-oatmc}(c)), \textbf{every single EC-FIDE realization remains well below $450\mathrm{ W cm}^{-2}$} (mean $294.5 \pm 10.3\mathrm{ W cm}^{-2}$, range $277$--$316\mathrm{ W cm}^{-2}$, $q_{95} = 310\mathrm{ W cm}^{-2}$), leaving a $31\%$ safety margin against TRI's mean $752\mathrm{ W cm}^{-2}$ ($q_{95} = 782\mathrm{ W cm}^{-2}$).
+
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Joint 8-parameter Monte Carlo robustness summary ($n = 24$, simultaneous tolerances in $T_w, B_0, k, \psi _b, \Delta E, s^2$, driver delay, and coil gain).}
+\label{tbl-robust}
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+Metric ($1\mathrm{ MW}, 5\mathrm{ Hz}$) & Nominal & MC mean $\pm$ SD & MC min--max & 95th percentile $q_{95}$ \\ \midrule
+EC-FIDE $q_\mathrm{max}$ ($\mathrm{W cm}^{-2}$) & $289.0$ & $294.5 \pm 10.3$ & $277$--$316$ & $310$ \\
+TRI benchmark $q_\mathrm{max}$ ($\mathrm{W cm}^{-2}$) & $740.0$ & $752$ & --- & $782$ \\
+\bottomrule
+\end{tabular}
+\end{threeparttable}
+\end{table}
+
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures_paper1/fig10_robustness_oat_mc.png}
+\caption{Sensitivity and uncertainty robustness at $1\mathrm{ MW}, 5\mathrm{ Hz}$: (a) EC-FIDE one-at-a-time sensitivity showing wall-temperature $\sigma (T)$ dominance ($+29\mathrm{ W cm}^{-2}$ at $80 ^\circ \mathrm{C}$); (b) uncompensated TRI benchmark; (c) joint Monte Carlo ($n = 24$) comparison showing $100\%$ EC-FIDE compliance ($q_{95} = 310\mathrm{ W cm}^{-2}$ vs. $782\mathrm{ W cm}^{-2}$ for TRI).}
+\label{fig-oatmc}
+\end{figure}
+
+
+
+\section{Secondary-Electron Cascade, Space-Charge Trapping, and Energy Redistribution}
+
+
+
+\subsection{Sub-micron copper stopping and impact kinematics decoupling}
+
+
+Using $N = 20000$ dynamic full-orbit impact draws per coil case, CASINO-style Monte Carlo trajectories (figure~\ref{fig-casino}) verify the microscopic basis of the secondary-electron and thermal models (table~\ref{tbl-casino}). Because cavity RF interaction fixes the landing kinetic energy spectrum ($\langle E_0 \rangle = 25.1$--$25.3\mathrm{ keV}$, 5--95\% span $8$--$44\mathrm{ keV}$, $\beta = v / c = 0.18$--$0.39$), \textbf{magnetic sweeping never changes the intrinsic energy distribution}. Instead, coil configurations govern the impact angle $\theta$: upstream-confined Case 2 lands closer to the entrance where $B_r$ is steep ($8$--$10\mathrm{ mT}$), lowering median impact angle to $\theta _\mathrm{med} = 62.5 ^\circ$, whereas C1/C2-free Case 4 lands downstream in weak $B_r$ at grazing incidence $\theta _\mathrm{med} = 74.8 ^\circ$.
+
+Accordingly, number backscattering rises monotonically with grazing angle from $\eta _\mathrm{MC} = 0.544$ (Case 2) to $0.643$ (Case 4), agreeing with Arnal's analytical angular law within $0.001$--$0.011$ across all six cases (figure~\ref{fig-see-esc}(c)). Across all cases, backscattered electrons carry away $81.6$--$85.6\%$ of their incident energy ($\eta _E = 44.6$--$55.0\%$), leaving only \textbf{$45.0$--$55.4\%$ of primary energy directly absorbed within the sub-micron entrance patch}. Furthermore, energy deposition peaks within the top $25\mathrm{ nm}$ and decays exponentially with e-folding length $0.5$--$0.6\,\mu \mathrm{m}$, confining $90\%$ of directly absorbed energy within $z_{90} = 1.34$--$1.39\,\mu \mathrm{m}$ and $99\%$ of trajectories within $2.50$--$2.60\,\mu \mathrm{m}$ (consistent with Kanaya--Okayama ranges $R_\mathrm{KO} (25\mathrm{ keV}) = 2.14\,\mu \mathrm{m}$ and $R_\mathrm{KO} (E_{95}) = 5.4\,\mu \mathrm{m}$). Because thermal diffusion across $1.39\,\mu \mathrm{m}$ copper requires only $\tau _\mathrm{diff} \approx z_{90}^2 / a \approx 18\mathrm{ ns}$---five orders of magnitude faster than the millisecond spot dwell time and $z_{90}/\delta _\mathrm{th} \approx 5 \times 10^{-4}$ relative to the $2.6\mathrm{ mm}$ 5 Hz thermal skin depth---treating primary deposition as a surface heat-flux boundary condition in thermomechanical analysis is exact to better than $0.1\%$.
+
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{CASINO-style screened-Rutherford / Joy--Luo copper scattering statistics ($N = 20000$ dynamic primary impacts per case, $1\mathrm{ MW}$). Statistical binomial uncertainty in $\eta _\mathrm{MC}$ is $\le 0.0035$ ($1 \sigma$).}
+\label{tbl-casino}
+\footnotesize
+\begin{tabular}{lp{1.6cm}p{1.6cm}p{1.6cm}p{1.6cm}p{1.6cm}p{1.6cm}p{1.6cm}}
+\toprule
+Case & $\langle E_0 \rangle$ (keV) & $\theta _\mathrm{med}$ ($^\circ$) & $\eta _\mathrm{MC}$ / $\eta _\mathrm{Arnal}$ & Energy BS $\eta _E$ (\%) & Direct Cu abs. (\%) & $z_{50}$ / $z_{90}$ / $z_{99}$ (nm) & $99\%$ max depth / $R_\mathrm{KO}$ ($\mu \mathrm{m}$) \\ \midrule
+Case 1 & $25.1$ ($9$--$44$) & $73.3$ & 0.616 / 0.624 & $52.3$ & $47.7$ & 383 / 1373 / 2474 & 2.55 / 2.14 \\
+Case 2 & $25.1$ ($8$--$44$) & $62.5$ & 0.544 / 0.543 & $44.6$ & $55.4$ & 402 / 1388 / 2462 & 2.60 / 2.14 \\
+Case 3 & $25.1$ ($8$--$44$) & $71.2$ & 0.612 / 0.615 & $51.4$ & $48.6$ & 386 / 1382 / 2490 & 2.53 / 2.13 \\
+Case 4 & $25.2$ ($9$--$44$) & $74.8$ & 0.643 / 0.652 & $55.0$ & $45.0$ & 375 / 1356 / 2545 & 2.58 / 2.14 \\
+Case 5 & $25.3$ ($9$--$44$) & $70.7$ & 0.611 / 0.609 & $51.8$ & $48.2$ & 380 / 1346 / 2417 & 2.50 / 2.16 \\
+Case 6 & $25.2$ ($9$--$44$) & $73.9$ & 0.622 / 0.633 & $53.0$ & $47.0$ & 383 / 1341 / 2443 & 2.52 / 2.15 \\
+\bottomrule
+\end{tabular}
+\end{threeparttable}
+\end{table}
+
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures_paper1/fig14_casino_depth_dose.jpeg}
+\caption{CASINO-style normalized sub-micron energy deposition density in OFHC copper ($25\mathrm{ nm} \times 25\mathrm{ nm}$ grid, $N=20000$ per case at $1\mathrm{ MW}$): $50\%, 75\%, 90\%, 95\%$ energy-containment contours and $90\%$ depth $z_{90} = 1.34$--$1.39\,\mu \mathrm{m}$ confirming validity of the macroscopic surface-flux approximation.}
+\label{fig-casino}
+\end{figure}
+
+
+Statistical field-kinematic correlation across dynamic impacts directly addresses eddy-coupling hypotheses: inductive azimuthal field $E_\varphi$ ($\sim 1\mathrm{ V m}^{-1}$ at $5\mathrm{ Hz}$) perturbs electron landing energy by at most $\sim 10^{-4}\mathrm{ eV}$ (relative shift $\sim 10^{-8}$), leaving SEY completely unaffected directly. Local radial magnetic field $B_r$ exhibits the strongest negative correlation with impact angle ($r = -0.77$ to $-0.88$, vs. $r = +0.67$ to $+0.88$ for $B_z$), proving that eddy currents modify SE emission solely indirectly by shifting landing position $(z, B_r/B_z)$. Because $25\mathrm{ keV}$ impacts sit far above the true-SE peak ($\hat{E} = 277\mathrm{ eV}$, $\beta \approx 0.033$) along the descending $\delta _\mathrm{ts} \propto E^{-0.54}$ wing, power-weighted true-SE yield averages $0.38$--$0.44$ while grazing backscattering contributes $\sim 60\%$ of the total first-generation yield ($\delta _\mathrm{tot} = 0.96$--$1.15$).
+
+
+\subsection{Space-charge trapping, magnetic-mirror reflection, and net backstreaming escape}
+
+
+Integrating four full generations of SE and BSE macro-particles across dynamic fields (table~\ref{tbl-cascade} and figure~\ref{fig-see-esc}) reveals a powerful dual confinement barrier. First, the unneutralized beam space-charge potential well ($\varphi _\mathrm{min} = -4.11$ to $-4.59\mathrm{ kV}$ under one-step Picard fields, with normal electric field $|E_r| = 5$--$57\mathrm{ kV m}^{-1}$ pushing negative charges toward the grounded wall) pushes low-energy true secondaries directly back onto the copper surface within sub-millimeter gyro-excursions, yielding first-generation self-absorption \textbf{$R_1 = 95.62$--$97.86\%$} (lowest at $95.62\%$ in upstream-landing Case 2). Second, of the $4.4$--$6.8\%$ multi-generation weight reaching the entrance aperture ($z=0$), \textbf{$95$--$97\%$ is reflected back into the collector by the $140:1$ magnetic-mirror ratio $B_\mathrm{cav}/B(0)$} after re-acceleration through $+30\mathrm{ kV}$.
+
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Four-generation space-charge-coupled secondary-electron cascade budget per primary electron at $1\mathrm{ MW}$ ($8$ snapshots $\times$ $500$ primaries; energy closure $99.92$--$99.94\%$). Four independent Monte Carlo seeds on Case 1 yield $Y_\mathrm{esc} = (1.81 \pm 0.46) \times 10^{-3}$ ($\approx \pm 25\%$ $1 \sigma$ statistical uncertainty); disabling space charge elevates escape $87 \times$ to $Y_\mathrm{esc} = 0.195$.}
+\label{tbl-cascade}
+\footnotesize
+\begin{tabular}{lp{1.6cm}p{1.6cm}p{1.6cm}p{1.6cm}p{1.6cm}p{1.6cm}p{1.6cm}p{1.6cm}}
+\toprule
+Case & $\varphi _\mathrm{min}$ (kV) & Gen-1 yield & $R_1$ (\%) & Gen-1 @ $z=0$ (\%) & Mirror refl. (\%) & $Y_\mathrm{esc}$ ($\times 10^{-3}$) & Endplate (\%) & Cascade peak / prim. \\ \midrule
+Case 1 & $-4.17$ & $1.120$ & $97.44$ & $2.87$ & $4.75$ & $2.23$ & $3.51$ & $0.827$ \\
+Case 2 & $-4.59$ & $0.959$ & $95.62$ & $4.20$ & $6.59$ & $1.84$ & $0.07$ & $0.893$ \\
+Case 3 & $-4.27$ & $1.084$ & $97.24$ & $2.99$ & $4.94$ & $2.57$ & $2.11$ & $0.851$ \\
+Case 4 & $-4.11$ & $1.148$ & $97.86$ & $2.46$ & $4.23$ & $1.97$ & $3.72$ & $0.898$ \\
+Case 5 & $-4.29$ & $1.085$ & $97.15$ & $3.09$ & $5.09$ & $2.21$ & $2.01$ & $0.867$ \\
+Case 6 & $-4.16$ & $1.122$ & $97.58$ & $2.72$ & $4.50$ & $2.02$ & $3.61$ & $0.843$ \\
+\bottomrule
+\end{tabular}
+\end{threeparttable}
+\end{table}
+
+
+The resulting net backstreaming escape rate into the RF interaction circuit is only \textbf{$Y_\mathrm{esc} = (1.84$--$2.57) \times 10^{-3}$ per primary electron} (corresponding to $70$--$100\mathrm{ mA}$ out of $40\mathrm{ A}$, or $\sim 200$--$300\mathrm{ W}$ backstreaming power after cavity acceleration). Four independent seeded ensembles on Case 1 establish $Y_\mathrm{esc} = (1.81 \pm 0.46) \times 10^{-3}$ ($1 \sigma \approx 25\%$), proving that differences among Cases 1--6 fall within statistical Monte Carlo noise rather than constituting physically separable rankings. Crucially, disabling space charge jumps Case 1 escape $87$-fold to $Y_\mathrm{esc} = 0.195$, confirming space-charge depression as the dominant trapping mechanism. As RF power scales from $0.25$ to $2.0\mathrm{ MW}$ along fixed Case 1 sweeping (figure~\ref{fig-see-esc}(e)), the one-step potential well deepens linearly from $-1.0$ to $-8.3\mathrm{ kV}$ (and relaxed self-consistent wells reach $-16.3\mathrm{ kV}$), monotonically driving net escape down from $(2.2 \pm 0.7) \times 10^{-3}$ to $(1.0 \pm 0.2) \times 10^{-3}$: higher collector beam power intrinsically strengthens secondary-electron self-confinement.
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures_paper1/fig11_see_escape_casino.jpeg}
+\caption{CASINO validation and net secondary-electron escape budget: (a) $25\mathrm{ keV}$, $\theta = 70 ^\circ$ copper Monte Carlo tracks; (b) backscattered energy spectra showing grazing quasi-elastic peaking near $E/E_0 \approx 0.98$; (c) MC vs. Arnal backscattering verification ($<12\%$ difference); (d) multi-generation entrance escape and $95$--$97\%$ magnetic-mirror reflection across Cases 1--6; (e) monotonic space-charge suppression of $Y_\mathrm{esc}$ across $0.25$--$2.0\mathrm{ MW}$; (f) Furman--Pivi + Reuter--Arnal total yield surface $\delta (E, \theta )$ with Case 1 impact cloud.}
+\label{fig-see-esc}
+\end{figure}
+
+
+
+\subsection{Shift-invariant NNLS energy redistribution kernel and $10$--$17\%$ peak heat-flux relief}
+
+
+A central engineering question is whether backscattered electrons escaping their local impact cell re-deposit constructively elsewhere to create unanticipated secondary hot spots. Tracking energy generation-by-generation (figure~\ref{fig-se-abs}(e)--(f)) demonstrates rapid geometric attenuation ($\sim 0.35 \times$ energy per generation: $48\%, 17\%, 6\%, 2\%$ for generations 1--4, ensuring $<1\%$ truncation error beyond generation 4 and $99.92$--$99.94\%$ global energy closure). Rather than relying on noisy low-sample subtraction, we identify an axial \textbf{shift-invariant redistribution kernel $k(\Delta z)$} on $10\mathrm{ mm}$ taps spanning $\Delta z \in [-150, +150]\mathrm{ mm}$ via weakly smoothed non-negative least squares (NNLS) fitting cascade deposition to the 4000-particle primary histogram (figure~\ref{fig-nnls}(a)--(b)).
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures_paper1/fig12_se_selfabs.jpeg}
+\caption{Multi-generation self-absorption and cascade heat-flux feedback: (a) $25\mathrm{ keV}$ normal-incidence CASINO trajectories; (b) normalized depth-dose profiles across $10$--$40\mathrm{ keV}$ with Kanaya--Okayama ranges; (c) first-generation self-absorption $R_1$; (d) net axial flux modification $\Delta q = q_\mathrm{casc} - q_\mathrm{prim}$ along hottest azimuth; (e) generation decay of particle weight and energy; (f) global $99.92$--$99.94\%$ energy balance closure.}
+\label{fig-se-abs}
+\end{figure}
+
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures_paper1/fig13_nnls_kernel_cases.jpeg}
+\caption{Cascade energy-redistribution kernel and resulting wall heat-flux relief at $1\mathrm{ MW}$: (a) NNLS-identified shift-invariant redistribution kernel $k(\Delta z)$ separating local deposition ($59$--$70\%$) from downstream magnetic-mirror drift ($31$--$40\%$ centered near $+32$ to $+39\mathrm{ mm}$); (b) kernel convolution verification against full Case 1 Monte Carlo histogram ($2.2$--$3.3\%$ residual); (c) primary vs. cascade-relieved hottest-azimuth profiles; (d) $10$--$17\%$ peak relief lowering Cases 1--6 to $242$--$392\mathrm{ W cm}^{-2}$.}
+\label{fig-nnls}
+\end{figure}
+
+
+The NNLS decomposition resolves the energy partition mechanism transparently (residual $2.2$--$3.3\%$ of peak; kernel sums $0.979$--$1.002$ matching total wall fractions within $0.7\%$): $59$--$70\%$ of incident beam energy remains within $\pm 5\mathrm{ mm}$ of impact (comprising $45$--$55\%$ direct copper absorption plus immediate short-range re-landing), while \textbf{$31$--$40\%$ is transported downstream to $+20$ through $+90\mathrm{ mm}$ (centroid $+32$ to $+39\mathrm{ mm}$)} by the magnetic-mirror force $-\mu \nabla B$, with an additional $5$--$10\%$ broadly scattered across $\pm 150\mathrm{ mm}$. Convolving $k(\Delta z)$ with the high-statistics ($3000 \times 128$) primary heat maps (figure~\ref{fig-se-abs}(d) and figure~\ref{fig-nnls}(c)--(d)) proves unequivocally that \textbf{secondary/backscattered redistribution does not create new hotspots; instead, it shaves $97$--$116\mathrm{ W cm}^{-2}$ off the narrow turnaround spikes} ($z = 129$--$251\mathrm{ mm}$), lowering peak hottest-azimuth heat fluxes by \textbf{$10$--$17\%$} to $242, 392, 263, 286, 248, 254\mathrm{ W cm}^{-2}$ across Cases 1--6 (expanding Case 2 margin from $2.5\%$ to $13\%$). The lone engineering caveat is an auxiliary downstream/entrance spillover tail ($+58$ to $+84\mathrm{ W cm}^{-2}$ near the downstream edge and $15$--$18\mathrm{ W cm}^{-2}$ across $z < 100\mathrm{ mm}$), well below structural copper limits yet worth shielding if low-tolerance diagnostic flanges or ceramic breaks reside near $z \approx 0$ \cite{ref27}.
+
+
+\section{Discussion: Model Boundaries, Validation Roadmap, and Design Rules}
+
+
+To ensure full engineering transparency before hardware fabrication, we contrast \textbf{model-supported conclusions} against \textbf{unverified modeling assumptions} and establish an experimental validation protocol:
+\begin{enumerate}
+  \item \emph{What is robust against modeling uncertainty:} (i) The linear-program peak limit ($t^* = 256.6\mathrm{ W cm}^{-2}$) and EC-FIDE's $44$--$65\%$ advantage over SIN/TRI/DEW/ECT stem directly from convex dwell equalization and verified Maxwellian eddy dispersion; (ii) the $\sim 1.50$--$1.57\mathrm{ MW}$ pure-axial ceiling for $L = 0.69\mathrm{ m}$ follows topologically from $q_\mathrm{max} = \mathrm{PF} \cdot P_\mathrm{coll} / (C A_\mathrm{wall})$; (iii) space-charge + magnetic-mirror SE trapping ($R_1 > 95\%$) and downstream mirror-drift heat-flux smoothing hold across order-of-magnitude shifts in SE yield because backscattering depends primarily on $Z=29$ and grazing geometry.
+  \item \emph{Assumptions requiring experimental calibration:} (i) _Conditioned Furman--Pivi surface SEY ($\hat{\delta }_0 = 1.885$)_ assumes clean vacuum-baked OFHC copper; oxidized or carbonized surfaces shift $\delta _\mathrm{ts}$ by $\pm 30\%$ \cite{ref16,ref18}, though $\eta$ remains governed by copper atomic number; (ii) \emph{One-step vs. converged Picard space charge} neglects slow background neutralizing positive ions ($\sim 10^{-6}$--$10^{-5}\mathrm{ Torr}$ residual gas), which could partially shallow the $-4\mathrm{ kV}$ potential trap over multi-second CW operation and elevate $Y_\mathrm{esc}$ toward the field-free limit if significant ion trapping occurs; (iii) _Uniform $T_\mathrm{op} = 150 ^\circ \mathrm{C}$ wall conductivity_ ignores axial conductivity gradients between the hot wetted zone ($\sim 180$--$280 ^\circ \mathrm{C}$) and cooler ends ($\sim 50$--$80 ^\circ \mathrm{C}$), introducing $\le 10\%$ OAT sensitivity as verified in figure~\ref{fig-oatmc}(a); (iv) \emph{Smooth surface backscattering} overestimates grazing $\eta$ by a few percentage points compared to machined micro-grooves \cite{ref28}.
+  \item \emph{Actionable design rules and experimental commissioning sequence:} (i) Always synthesize harmonic eddy pre-compensation using the nominal hot-wall copper conductivity ($150 ^\circ \mathrm{C}$), never $20 ^\circ \mathrm{C}$ values; (ii) rate the long central coil C4 supply for $\pm 75\mathrm{ V}$ if C5-absent fault operation (\texttt{Case 3}, \texttt{Case 5}) is required; (iii) measure dynamic inner-wall transfer functions $H(\omega )$ via internal pick-up search coils during cold bench assembly to calibrate $\tau _1$ prior to vacuum sealing, and verify swept temperature profiles via external cooling-channel sub-channel calorimetry and segmented outer-wall thermocouples/fiber Bragg gratings during short-pulse commissioning \cite{ref6,ref29}.
+\end{enumerate}
+
+
+
+\section{Conclusion}
+
+
+We developed and cross-verified a coupled electromagnetic, full-orbit relativistic beam, space-charge, and multi-generation secondary-electron simulation architecture for a five-coil dynamic axial sweeping system on a 170 GHz / 1 MW fusion gyrotron collector, yielding five principal conclusions:
+\begin{enumerate}
+  \item \emph{EC-FIDE + ILC superiority:} Under matched $35\mathrm{ A}$, $5\mathrm{ Hz}$, 552-ring eddy-wall constraints ($\tau _1 = 35.4\mathrm{ ms}$ at $150 ^\circ \mathrm{C}$), EC-FIDE is the only waveform among eleven candidates satisfying $q_\mathrm{max} \le 450\mathrm{ W cm}^{-2}$, reducing 1 MW peak heat flux by $44$--$65\%$ to $286.5$--$318.3\mathrm{ W cm}^{-2}$ across Cases 1, 3, 4, 5, and 6 ($\mathrm{CV}_w = 0.181$--$0.225$, $C = 56.2$--$66.5\%$) while rescuing the three-coil C1--C3 fault mode (\texttt{Case 2}) from $1029\mathrm{ W cm}^{-2}$ to $438.9\mathrm{ W cm}^{-2}$ at $2\mathrm{ Hz}$.
+  \item \emph{Independent CST and Monte Carlo verification:} Full-tube 3-D CST Particle Studio simulations confirm axial beam envelopes for Cases 1--6, while 24-draw joint Monte Carlo analysis confirms $100\%$ compliance below $450\mathrm{ W cm}^{-2}$ ($q_{95} = 310\mathrm{ W cm}^{-2}$ vs. $782\mathrm{ W cm}^{-2}$ for TRI).
+  \item \emph{Pure-axial sweeping capacity limit:} Collector length ($0.69\mathrm{ m}$) and stray-field profile limit pure axial sweeping ($q_\mathrm{max} / P \ge 283\mathrm{ W cm}^{-2}\mathrm{ MW}^{-1}$) to $P_\mathrm{max} \approx 1.50$--$1.57\mathrm{ MW}$ ($1.02\mathrm{ MW}$ in Case 2), mandating geometric elongation or azimuthal spreading for $1.75$--$2.0\mathrm{ MW}$ CW operation, alongside a $\pm 75\mathrm{ V}$ rating on C4 for C5-disabled operation.
+  \item \emph{Space-charge and magnetic-mirror SE trapping:} Inductive $E_\varphi$ alters electron impact energy by $<10^{-3}\mathrm{ eV}$, leaving intrinsic SEY governed solely by grazing angles ($r = -0.77$ to $-0.88$ with $B_r$). Joint space-charge depression ($\varphi _\mathrm{min} = -4.1$ to $-4.6\mathrm{ kV}$, giving $87 \times$ suppression) and the $140:1$ magnetic mirror confine $95.6$--$97.9\%$ of first-generation secondaries and restrict net backstreaming escape to $(1.8$--$2.6) \times 10^{-3}$ per primary ($70$--$100\mathrm{ mA}$).
+  \item \emph{Cascade peak relief:} CASINO copper scattering ($z_{90} = 1.34$--$1.39\,\mu \mathrm{m}$, $45.0$--$55.4\%$ direct absorption) and NNLS kernel identification reveal that $31$--$40\%$ of incident beam energy is carried $+32$ to $+39\mathrm{ mm}$ downstream by mirror-force drift, lowering turnaround peaks by $10$--$17\%$ ($242$--$392\mathrm{ W cm}^{-2}$) and proving that primary-only heat-flux estimates are safely conservative.
+\end{enumerate}
+
+\section*{References}
+\begin{thebibliography}{99}
+\bibitem{ref1} Sakamoto K, Kasugai A, Takahashi K \emph{et al} 2007 \emph{Nat. Phys.} \textbf{3} 411--414
+\bibitem{ref2} Thumm M, Denisov G G, Sakamoto K \emph{et al} 2019 \emph{Nucl. Fusion} \textbf{59} 073001
+\bibitem{ref3} Thumm M 2025 \emph{J. Infrared Millim. Terahertz Waves} \textbf{46} 30
+\bibitem{ref4} Ives R L, Read M, Neilson J \emph{et al} 2026 \emph{Fusion Sci. Technol.} \textbf{82} 561--571
+\bibitem{ref5} Sakamoto K, Kasugai A, Kajiwara K \emph{et al} 2009 \emph{Nucl. Fusion} \textbf{49} 095019
+\bibitem{ref6} Baxi C, Callis R, Gorelov I \emph{et al} 2007 \emph{Fusion Eng. Des.} \textbf{82} 731--735
+\bibitem{ref7} Schmid M, Illy S, Dammertz G \emph{et al} 2007 \emph{Fusion Eng. Des.} \textbf{82} 744--750
+\bibitem{ref8} Zhang Y, Zeng X, Bai M \emph{et al} 2022 \emph{Electronics} \textbf{11} 1279
+\bibitem{ref9} Zeng X, Liu B, Feng J 2018 \emph{J. Eng.} \textbf{2018} 682--685
+\bibitem{ref10} Savoldi L, Bertani C, Cau F \emph{et al} 2015 \emph{Fusion Eng. Des.} \textbf{100} 112--119
+\bibitem{ref11} Illy S, Piosczyk B, Gantenbein G \emph{et al} 2018 \emph{43rd Int. Conf. Infrared Millimeter Terahertz Waves (IRMMW-THz)} (Nagoya: IEEE) pp 1--2
+\bibitem{ref12} Dubray J, Alberti S, Fasel D \emph{et al} 2023 \emph{Fusion Eng. Des.} \textbf{188} 113410
+\bibitem{ref13} Illy S, Kern S, Pagonakis I G \emph{et al} 2013 \emph{IEEE Trans. Plasma Sci.} \textbf{41} 2742--2747
+\bibitem{ref14} Ell B, Wu C, Gantenbein G \emph{et al} 2023 \emph{IEEE Trans. Electron Devices} \textbf{70} 1312--1317
+\bibitem{ref15} Wu C, Pagonakis I G, Illy S \emph{et al} 2018 \emph{Phys. Plasmas} \textbf{25} 033108
+\bibitem{ref16} Kirby R E and King F K 2001 \emph{Nucl. Instrum. Methods Phys. Res. A} \textbf{469} 1--12
+\bibitem{ref17} Furman M A and Pivi M T F 2002 \emph{Phys. Rev. Spec. Top. Accel. Beams} \textbf{5} 124404
+\bibitem{ref18} Lin Y and Joy D C 2005 \emph{Surf. Interface Anal.} \textbf{37} 895--900
+\bibitem{ref19} Illy S and Piosczyk B 2008 \emph{IEEE 35th Int. Conf. Plasma Sci. (ICOPS)} (Karlsruhe: IEEE) 4591131
+\bibitem{ref20} Cauffman S, Blank M, Borchard P \emph{et al} 2019 \emph{44th Int. Conf. Infrared Millimeter Terahertz Waves (IRMMW-THz)} pp 1
+\bibitem{ref21} Cauffman S, Blank M, Borchard P \emph{et al} 2020 \emph{IEEE 21st Int. Conf. Vacuum Electronics (IVEC)} pp 189--190
+\bibitem{ref22} Storn R and Price K 1997 \emph{J. Global Optim.} \textbf{11} 341--359
+\bibitem{ref23} Deb K, Pratap A, Agarwal S \emph{et al} 2002 \emph{IEEE Trans. Evol. Comput.} \textbf{6} 182--197
+\bibitem{ref24} Han J, Liu Y, Luo F \emph{et al} 2025 \emph{Rev. Sci. Instrum.} \textbf{96} 124711
+\bibitem{ref25} Reuter W 1972 \emph{Proc. 6th Int. Conf. X-Ray Optics and Microanalysis} (Tokyo: University of Tokyo Press) pp 121--130
+\bibitem{ref26} Dapor M 2014 \emph{Transport of Energetic Electrons in Solids} (Cham: Springer)
+\bibitem{ref27} Nusinovich G S 2004 \emph{Introduction to the Physics of Gyrotrons} (Baltimore: Johns Hopkins University Press)
+\bibitem{ref28} Ye M, He Y N, Wang R \emph{et al} 2014 \emph{Acta Phys. Sin.} \textbf{63} 147901
+\bibitem{ref29} Hu L L, Huang Q L, Hu P \emph{et al} 2026 \emph{High Power Laser Part. Beams} \textbf{38} 013001
+\bibitem{ref30} Boris J P 1970 \emph{Proc. 4th Conf. Numerical Simulation of Plasmas} (Washington, DC: Naval Research Laboratory) pp 3--67
+\bibitem{ref31} Jackson J D 1999 \emph{Classical Electrodynamics} 3rd edn (New York: Wiley)
+\bibitem{ref32} Cimino R, Collins I R, Furman M A \emph{et al} 2004 \emph{Phys. Rev. Lett.} \textbf{93} 014801
+\bibitem{ref33} Manuilov V N, Morozkin M V, Luksha O I \emph{et al} 2018 \emph{Infrared Phys. Technol.} \textbf{91} 46--54
+\bibitem{ref34} Pagonakis I G, Hogge J P, Alberti S \emph{et al} 2008 \emph{IEEE Trans. Plasma Sci.} \textbf{36} 469--480
+\end{thebibliography}
+
+\end{document}
